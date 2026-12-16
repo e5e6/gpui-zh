@@ -1,6 +1,7 @@
 use anyhow::{Context as _, Result};
 pub use gpui_macros::Action;
 use gpui_util::collections::{FxHashMap, TypeIdHashMap};
+#[doc(hidden)]
 pub use no_action::{NoAction, Unbind, is_no_action, is_unbind};
 use serde_json::json;
 use std::{
@@ -420,7 +421,7 @@ pub fn generate_list_of_all_registered_actions() -> impl Iterator<Item = MacroAc
         .map(|builder| builder.0())
 }
 
-mod no_action {
+pub mod no_action {
     use crate as gpui;
     use schemars::JsonSchema;
     use serde::Deserialize;

@@ -96,6 +96,8 @@ import Button from "@/components/Button.astro";
 </style>
 
 <script>
+  import { withBase } from "../../lib/site.mjs";
+
   interface ResultSection {
     title: string;
     url: string;
@@ -133,7 +135,7 @@ import Button from "@/components/Button.astro";
     : "Ctrl K";
   shortcut.hidden = false;
 
-  const indexUrl = "/pagefind/pagefind.js";
+  const indexUrl = withBase("/pagefind/pagefind.js");
   let engine: Promise<Pagefind> | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let revision = 0;
@@ -186,11 +188,15 @@ import Button from "@/components/Button.astro";
       const section =
         best?.anchor && best.anchor.element !== "h1" ? best : undefined;
       const url = new URL(section?.url ?? page.url, location.origin);
-      if (url.origin !== location.origin || !url.pathname.startsWith("/docs/"))
+      const pathname = withBase(url.pathname);
+      if (
+        url.origin !== location.origin ||
+        !pathname.startsWith(withBase("/docs/"))
+      )
         continue;
 
       const link = document.createElement("a");
-      link.href = url.pathname + url.hash;
+      link.href = pathname + url.hash;
       link.id = `docs-search-hit-${links.length}`;
       link.role = "option";
       link.tabIndex = -1;

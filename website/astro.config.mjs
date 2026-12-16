@@ -7,6 +7,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import { remarkGpuiDocs } from "./src/lib/gpui-docs.mjs";
 import { rehypeHeadingPermalinks } from "./src/lib/rehype-heading-permalinks.mjs";
+import { base } from "./src/lib/site.mjs";
 
 /** @type {import('rehype-pretty-code').Options} */
 const rehypePrettyCodeOptions = {
@@ -16,7 +17,8 @@ const rehypePrettyCodeOptions = {
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://gpui.rs",
+  site: "https://e5e6.github.io",
+  base,
   devToolbar: { enabled: false },
   redirects: {
     "/get-started/": { status: 301, destination: "/docs/" },

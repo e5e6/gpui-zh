@@ -131,7 +131,7 @@ where
     }
 }
 
-pub struct TaffyLayoutEngine {
+pub(crate) struct TaffyLayoutEngine {
     taffy: TaffyTree,
     /// Kept outside of Taffy, whose context map hashes every access and marks a node dirty
     /// whenever its context is replaced.

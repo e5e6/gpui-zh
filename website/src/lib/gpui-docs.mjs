@@ -2,6 +2,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatExampleGallery } from "./example-gallery.mjs";
+import { withBase } from "./site.mjs";
 
 export const chaptersDirectory = new URL("../../../docs/src/", import.meta.url);
 export const examplesRoot = fileURLToPath(
@@ -15,7 +16,7 @@ const communityPage = fileURLToPath(
 const rustIncludePattern =
   /^([ \t]*)\{\{#include ([^\s:]+\.rs):(\d+):(\d+)\}\}[ \t]*$/gm;
 
-export const introductionChapter = { id: "quick-start", title: "Introduction" };
+export const introductionChapter = { id: "quick-start", title: "简介" };
 
 export function chapterId(path) {
   return path.replace(/\.md$/, "");
@@ -29,7 +30,7 @@ export function chapterSegment(id) {
 
 export function chapterHref(id) {
   const segment = chapterSegment(id);
-  return segment ? `/docs/${segment}/` : "/docs/";
+  return withBase(segment ? `/docs/${segment}/` : "/docs/");
 }
 
 export function parseSummary(markdown) {
@@ -103,14 +104,18 @@ export function remarkGpuiDocs() {
           node.data.hProperties = { ...node.data.hProperties, id: anchor[1] };
         }
       } else if (node.type === "link" || node.type === "definition") {
-        const link = /^((?!\/|[\w+.-]+:)[^#]+\.md)(#.*)?$/.exec(node.url);
-        if (link) {
-          const target = resolve(dirname(file.path), link[1]);
-          if (inside(chaptersRoot, target)) {
-            const id = chapterId(
-              relative(chaptersRoot, target).split(sep).join("/"),
-            );
-            node.url = `${chapterHref(id)}${link[2] ?? ""}`;
+        if (node.url.startsWith("/") && !node.url.startsWith("//")) {
+          node.url = withBase(node.url);
+        } else {
+          const link = /^((?!\/|[\w+.-]+:)[^#]+\.md)(#.*)?$/.exec(node.url);
+          if (link) {
+            const target = resolve(dirname(file.path), link[1]);
+            if (inside(chaptersRoot, target)) {
+              const id = chapterId(
+                relative(chaptersRoot, target).split(sep).join("/"),
+              );
+              node.url = `${chapterHref(id)}${link[2] ?? ""}`;
+            }
           }
         }
       } else if (node.type === "code") {

@@ -5,32 +5,31 @@ use crate::{
 use smallvec::SmallVec;
 use std::{any::Any, fmt::Debug, ops::Deref, path::PathBuf};
 
-/// An event from a platform input source.
+/// 来自平台输入源的事件。
 pub trait InputEvent: Sealed + 'static {
-    /// Convert this event into the platform input enum.
+    /// 将此事件转换为平台输入枚举。
     fn to_platform_input(self) -> PlatformInput;
 }
 
-/// A key event from the platform.
+/// 来自平台的按键事件。
 pub trait KeyEvent: InputEvent {}
 
-/// A mouse event from the platform.
+/// 来自平台的鼠标事件。
 pub trait MouseEvent: InputEvent {}
 
-/// A gesture event from the platform.
+/// 来自平台的手势事件。
 pub trait GestureEvent: InputEvent {}
 
-/// The key down event equivalent for the platform.
+/// 平台的按键按下事件。
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct KeyDownEvent {
-    /// The keystroke that was generated.
+    /// 生成的按键输入。
     pub keystroke: Keystroke,
 
-    /// Whether the key is currently held down.
+    /// 按键当前是否处于按住状态。
     pub is_held: bool,
 
-    /// Whether to prefer character input over keybindings for this keystroke.
-    /// In some cases, like AltGr on Windows, modifiers are significant for character input.
+    /// 对于此按键输入，是否优先进行字符输入而不是键位绑定。在某些情况下（例如 Windows 上的 AltGr），修饰键对字符输入很重要。
     pub prefer_character_input: bool,
 }
 
@@ -42,10 +41,10 @@ impl InputEvent for KeyDownEvent {
 }
 impl KeyEvent for KeyDownEvent {}
 
-/// The key up event equivalent for the platform.
+/// 平台的按键松开事件。
 #[derive(Clone, Debug)]
 pub struct KeyUpEvent {
-    /// The keystroke that was released.
+    /// 被释放的按键输入。
     pub keystroke: Keystroke,
 }
 
@@ -57,12 +56,12 @@ impl InputEvent for KeyUpEvent {
 }
 impl KeyEvent for KeyUpEvent {}
 
-/// The modifiers changed event equivalent for the platform.
+/// 平台的修饰键变化事件。
 #[derive(Clone, Debug, Default)]
 pub struct ModifiersChangedEvent {
-    /// The new state of the modifier keys
+    /// 修饰键的新状态。
     pub modifiers: Modifiers,
-    /// The new state of the capslock key
+    /// Caps Lock 键的新状态。
     pub capslock: Capslock,
 }
 
@@ -82,57 +81,43 @@ impl Deref for ModifiersChangedEvent {
     }
 }
 
-/// The phase of a touch motion event.
-/// Based on the winit enum of the same name.
+/// 触摸移动事件的阶段。基于 winit 中同名的枚举。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TouchPhase {
-    /// The touch started.
+    /// 触摸开始。
     Started,
-    /// The touch event is moving.
+    /// 触摸事件正在移动。
     #[default]
     Moved,
-    /// The touch phase has ended
+    /// 触摸阶段已结束。
     Ended,
-    /// The touch was cancelled: the system took it and it will not end
-    /// normally. Consumers must fully unwind any in-progress interaction,
-    /// treating the touch as if it never committed.
+    /// 触摸已被取消：系统接管了它，它不会正常结束。使用方必须完全撤销任何进行中的交互，将该触摸视为从未提交。
     Cancelled,
 }
 
-/// Identifies one touch (finger or stylus contact) for its lifetime, from
-/// [`TouchPhase::Started`] through [`TouchPhase::Ended`] or
-/// [`TouchPhase::Cancelled`].
+/// 在其生命周期内标识一次触摸（手指或触控笔接触），从 [`TouchPhase::Started`] 到 [`TouchPhase::Ended`] 或 [`TouchPhase::Cancelled`]。
 ///
-/// The value is opaque and assigned by the platform. A platform window must
-/// not reuse an identifier for a later touch.
+/// 该值是不透明的，由平台分配。平台窗口不得为之后的触摸复用同一标识符。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TouchId(pub u64);
 
-/// A raw touch event from the platform.
+/// 来自平台的原始触摸事件。
 ///
 ///
-/// Dispatch contract (core implementation pending): a touch is hit-tested
-/// once, at [`TouchPhase::Started`], occlusion-aware; all subsequent events
-/// for the same [`TouchId`] are delivered to the elements under the starting
-/// position, even after the touch moves outside them.
+/// 分发约定（核心实现待定）：触摸只在 [`TouchPhase::Started`] 时进行一次考虑遮挡的命中测试；同一 [`TouchId`] 的所有后续事件都会传递给起始位置下方的元素，即使触摸移动到这些元素外部也是如此。
 #[derive(Clone, Debug, Default)]
 pub struct TouchEvent {
-    /// Which touch this event belongs to.
+    /// 此事件所属的触摸。
     pub id: TouchId,
-    /// The phase of the touch.
+    /// 触摸的阶段。
     pub phase: TouchPhase,
-    /// The position of the touch in window coordinates.
+    /// 触摸在窗口坐标中的位置。
     pub position: Point<Pixels>,
-    /// Where the platform predicts the touch will be roughly one frame from
-    /// now, in the same coordinate space as `position`, when the platform
-    /// offers a prediction for a [`TouchPhase::Moved`] event.
+    /// 当平台为 [`TouchPhase::Moved`] 事件提供预测时，平台预测的触摸在大约一帧后的位置，坐标系与 `position` 相同。
     ///
-    /// Best-effort latency compensation only: it may influence how far a
-    /// recognized pan scrolls within a frame, but never hit testing, gesture
-    /// classification, or velocity estimation, and any error it introduces
-    /// must be corrected by later events for the same touch.
+    /// 仅用于尽力而为的延迟补偿：它可能影响已识别的平移在一帧内滚动的距离，但绝不影响命中测试、手势分类或速度估计，并且它引入的任何误差都必须由同一触摸的后续事件纠正。
     pub predicted_position: Option<Point<Pixels>>,
-    /// Normalized touch force in `0.0..=1.0`, if the hardware reports it.
+    /// 归一化的触摸力度，范围为 `0.0..=1.0`（如果硬件报告该值）。
     pub force: Option<f32>,
 }
 
@@ -143,22 +128,22 @@ impl InputEvent for TouchEvent {
     }
 }
 
-/// A mouse down event from the platform
+/// 来自平台的鼠标按下事件。
 #[derive(Clone, Debug, Default)]
 pub struct MouseDownEvent {
-    /// Which mouse button was pressed.
+    /// 按下的是哪个鼠标按钮。
     pub button: MouseButton,
 
-    /// The position of the mouse on the window.
+    /// 鼠标在窗口中的位置。
     pub position: Point<Pixels>,
 
-    /// The modifiers that were held down when the mouse was pressed.
+    /// 按下鼠标时按住的修饰键。
     pub modifiers: Modifiers,
 
-    /// The number of times the button has been clicked.
+    /// 按钮被点击的次数。
     pub click_count: usize,
 
-    /// Whether this is the first, focusing click.
+    /// 这是否是第一次用于聚焦的点击。
     pub first_mouse: bool,
 }
 
@@ -171,7 +156,7 @@ impl InputEvent for MouseDownEvent {
 impl MouseEvent for MouseDownEvent {}
 
 impl MouseDownEvent {
-    /// Returns true if this mouse up event should focus the element.
+    /// 如果此鼠标松开事件应聚焦元素，则返回 true。
     pub fn is_focusing(&self) -> bool {
         match self.button {
             MouseButton::Left => true,
@@ -180,19 +165,19 @@ impl MouseDownEvent {
     }
 }
 
-/// A mouse up event from the platform
+/// 来自平台的鼠标松开事件。
 #[derive(Clone, Debug, Default)]
 pub struct MouseUpEvent {
-    /// Which mouse button was released.
+    /// 松开的是哪个鼠标按钮。
     pub button: MouseButton,
 
-    /// The position of the mouse on the window.
+    /// 鼠标在窗口中的位置。
     pub position: Point<Pixels>,
 
-    /// The modifiers that were held down when the mouse was released.
+    /// 松开鼠标时按住的修饰键。
     pub modifiers: Modifiers,
 
-    /// The number of times the button has been clicked.
+    /// 按钮被点击的次数。
     pub click_count: usize,
 }
 
@@ -206,7 +191,7 @@ impl InputEvent for MouseUpEvent {
 impl MouseEvent for MouseUpEvent {}
 
 impl MouseUpEvent {
-    /// Returns true if this mouse up event should focus the element.
+    /// 如果此鼠标松开事件应聚焦元素，则返回 true。
     pub fn is_focusing(&self) -> bool {
         match self.button {
             MouseButton::Left => true,
@@ -215,39 +200,39 @@ impl MouseUpEvent {
     }
 }
 
-/// A click event, generated when a mouse button is pressed and released.
+/// 点击事件，在鼠标按钮按下并释放时生成。
 #[derive(Clone, Debug, Default)]
 pub struct MouseClickEvent {
-    /// The mouse event when the button was pressed.
+    /// 按钮按下时的鼠标事件。
     pub down: MouseDownEvent,
 
-    /// The mouse event when the button was released.
+    /// 按钮释放时的鼠标事件。
     pub up: MouseUpEvent,
 }
 
-/// The stage of a pressure click event.
+/// 压力点击事件的阶段。
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum PressureStage {
-    /// No pressure.
+    /// 无压力。
     #[default]
     Zero,
-    /// Normal click pressure.
+    /// 正常点击压力。
     Normal,
-    /// High pressure, enough to trigger a force click.
+    /// 高压，足以触发力度点击。
     Force,
 }
 
-/// A mouse pressure event from the platform. Generated when a force-sensitive trackpad is pressed hard.
-/// Currently only implemented for macOS trackpads.
+/// 来自平台的鼠标压力事件。当支持力度感应的触控板被用力按下时生成。
+/// 目前仅针对 macOS 触控板实现。
 #[derive(Debug, Clone, Default)]
 pub struct MousePressureEvent {
-    /// Pressure of the current stage as a float between 0 and 1
+    /// 当前阶段的压力，为 0 到 1 之间的浮点数。
     pub pressure: f32,
-    /// The pressure stage of the event.
+    /// 事件的压力阶段。
     pub stage: PressureStage,
-    /// The position of the mouse on the window.
+    /// 鼠标在窗口中的位置。
     pub position: Point<Pixels>,
-    /// The modifiers that were held down when the mouse pressure changed.
+    /// 鼠标压力变化时按住的修饰键。
     pub modifiers: Modifiers,
 }
 
@@ -259,40 +244,35 @@ impl InputEvent for MousePressureEvent {
 }
 impl MouseEvent for MousePressureEvent {}
 
-/// A click event that was generated by a keyboard button being pressed and released.
+/// 由键盘按钮按下并释放而生成的点击事件。
 #[derive(Clone, Debug, Default)]
 pub struct KeyboardClickEvent {
-    /// The keyboard button that was pressed to trigger the click.
+    /// 为触发点击而按下的键盘按钮。
     pub button: KeyboardButton,
 
-    /// The bounds of the element that was clicked.
+    /// 被点击元素的边界。
     pub bounds: Bounds<Pixels>,
 }
 
-/// A click event that was generated by a recognized tap gesture on a touch
-/// screen.
+/// 由触摸屏上识别出的轻触手势生成的点击事件。
 #[derive(Clone, Debug, Default)]
 pub struct TouchClickEvent {
-    /// The position of the tap in window coordinates.
+    /// 轻触在窗口坐标中的位置。
     pub position: Point<Pixels>,
-    /// The number of consecutive taps at this location (double tap = 2),
-    /// analogous to the mouse `click_count`.
+    /// 该位置连续轻触的次数（双击为 2），类似于鼠标的 `click_count`。
     pub tap_count: usize,
-    /// Whether this was a long press rather than a tap. Long presses are
-    /// touch's secondary activation: they are delivered to aux-click
-    /// listeners alongside right clicks, not to primary click listeners.
+    /// 这是长按而不是轻触。长按是触摸的次要激活方式：它们会与右键点击一起传递给辅助点击监听器，而不会传递给主点击监听器。
     pub long_press: bool,
 }
 
-/// A click event, generated when a mouse button or keyboard button is pressed and released,
-/// or when a tap gesture is recognized on a touch screen.
+/// 点击事件，在鼠标按钮或键盘按钮按下并释放时生成，或在触摸屏上识别出轻触手势时生成。
 #[derive(Clone, Debug)]
 pub enum ClickEvent {
-    /// A click event trigger by a mouse button being pressed and released.
+    /// 由鼠标按钮按下并释放触发的点击事件。
     Mouse(MouseClickEvent),
-    /// A click event trigger by a keyboard button being pressed and released.
+    /// 由键盘按钮按下并释放触发的点击事件。
     Keyboard(KeyboardClickEvent),
-    /// A click event triggered by a recognized tap gesture on a touch screen.
+    /// 由触摸屏上识别出的轻触手势触发的点击事件。
     Touch(TouchClickEvent),
 }
 
@@ -303,10 +283,9 @@ impl Default for ClickEvent {
 }
 
 impl ClickEvent {
-    /// Returns the modifiers that were held during the click event
+    /// 返回点击事件期间按住的修饰键。
     ///
-    /// `Keyboard`: The keyboard click events never have modifiers.
-    /// `Mouse`: Modifiers that were held during the mouse key up event.
+    /// `Keyboard`：键盘点击事件永远没有修饰键。`Mouse`：鼠标按键松开事件期间按住的修饰键。
     pub fn modifiers(&self) -> Modifiers {
         match self {
             // Click events are only generated from keyboard events _without any modifiers_, so we know the modifiers are always Default
@@ -320,11 +299,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns the position of the click event
+    /// 返回点击事件的位置。
     ///
-    /// `Keyboard`: The bottom left corner of the clicked hitbox
-    /// `Mouse`: The position of the mouse when the button was released.
-    /// `Touch`: The position of the tap.
+    /// `Keyboard`：被点击命中框的左下角。`Mouse`：按钮释放时鼠标的位置。`Touch`：轻触的位置。
     pub fn position(&self) -> Point<Pixels> {
         match self {
             ClickEvent::Keyboard(event) => event.bounds.bottom_left(),
@@ -333,11 +310,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns the mouse position of the click event
+    /// 返回点击事件的鼠标位置。
     ///
-    /// `Keyboard`: None
-    /// `Mouse`: The position of the mouse when the button was released.
-    /// `Touch`: None, touches are not mouse input and there is no cursor.
+    /// `Keyboard`：None。`Mouse`：按钮释放时鼠标的位置。`Touch`：None，触摸不是鼠标输入，也没有光标。
     pub fn mouse_position(&self) -> Option<Point<Pixels>> {
         match self {
             ClickEvent::Keyboard(_) => None,
@@ -346,10 +321,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns if this was a right click
+    /// 返回这是否为右键点击。
     ///
-    /// `Keyboard`: false
-    /// `Mouse`: Whether the right button was pressed and released
+    /// `Keyboard`：false。`Mouse`：右键是否被按下并释放。
     pub fn is_right_click(&self) -> bool {
         match self {
             ClickEvent::Keyboard(_) => false,
@@ -360,10 +334,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns if this was a middle click
+    /// 返回这是否为中键点击。
     ///
-    /// `Keyboard`: false
-    /// `Mouse`: Whether the middle button was pressed and released
+    /// `Keyboard`：false。`Mouse`：中键是否被按下并释放。
     pub fn is_middle_click(&self) -> bool {
         match self {
             ClickEvent::Keyboard(_) => false,
@@ -374,10 +347,7 @@ impl ClickEvent {
         }
     }
 
-    /// Returns whether the click is a secondary activation, i.e. a context
-    /// menu trigger: a right click from a mouse (macOS ctrl-clicks arrive
-    /// already converted to right clicks by the platform layer), or a long
-    /// press on a touch screen.
+    /// 返回该点击是否为次要激活，即上下文菜单触发器：来自鼠标的右键点击（在 macOS 上，Ctrl 点击到达时已由平台层转换为右键点击），或触摸屏上的长按。
     pub fn is_secondary(&self) -> bool {
         match self {
             ClickEvent::Keyboard(_) => false,
@@ -388,11 +358,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns whether the click was a standard click
+    /// 返回该点击是否为标准点击。
     ///
-    /// `Keyboard`: Always true
-    /// `Mouse`: Left button pressed and released
-    /// `Touch`: A tap, but not a long press
+    /// `Keyboard`：始终为 true。`Mouse`：左键被按下并释放。`Touch`：轻触，但不是长按。
     pub fn standard_click(&self) -> bool {
         match self {
             ClickEvent::Keyboard(_) => true,
@@ -403,11 +371,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns whether the click focused the element
+    /// 返回该点击是否聚焦了元素。
     ///
-    /// `Keyboard`: false, keyboard clicks only work if an element is already focused
-    /// `Mouse`: Whether this was the first focusing click
-    /// `Touch`: false, mobile windows are already active when tappable
+    /// `Keyboard`：false，键盘点击仅在元素已聚焦时有效。`Mouse`：这是否是第一次聚焦点击。`Touch`：false，可点击时移动端窗口已经是活动状态。
     pub fn first_focus(&self) -> bool {
         match self {
             ClickEvent::Keyboard(_) => false,
@@ -416,11 +382,9 @@ impl ClickEvent {
         }
     }
 
-    /// Returns the click count of the click event
+    /// 返回点击事件的点击次数。
     ///
-    /// `Keyboard`: Always 1
-    /// `Mouse`: Count of clicks from MouseUpEvent
-    /// `Touch`: Count of consecutive taps
+    /// `Keyboard`：始终为 1。`Mouse`：来自 MouseUpEvent 的点击次数。`Touch`：连续轻触的次数。
     pub fn click_count(&self) -> usize {
         match self {
             ClickEvent::Keyboard(_) => 1,
@@ -429,7 +393,7 @@ impl ClickEvent {
         }
     }
 
-    /// Returns whether the click event is generated by a keyboard event
+    /// 返回该点击事件是否由键盘事件生成。
     pub fn is_keyboard(&self) -> bool {
         match self {
             ClickEvent::Mouse(_) | ClickEvent::Touch(_) => false,
@@ -438,35 +402,35 @@ impl ClickEvent {
     }
 }
 
-/// An enum representing the keyboard button that was pressed for a click event.
+/// 表示用于点击事件而按下的键盘按钮的枚举。
 #[derive(Hash, PartialEq, Eq, Copy, Clone, Debug, Default)]
 pub enum KeyboardButton {
-    /// Enter key was clicked
+    /// 点击了 Enter 键。
     #[default]
     Enter,
-    /// Space key was clicked
+    /// 点击了空格键。
     Space,
 }
 
-/// An enum representing the mouse button that was pressed.
+/// 表示按下的鼠标按钮的枚举。
 #[derive(Hash, Default, PartialEq, Eq, Copy, Clone, Debug)]
 pub enum MouseButton {
-    /// The left mouse button.
+    /// 鼠标左键。
     #[default]
     Left,
 
-    /// The right mouse button.
+    /// 鼠标右键。
     Right,
 
-    /// The middle mouse button.
+    /// 鼠标中键。
     Middle,
 
-    /// A navigation button, such as back or forward.
+    /// 导航按钮，例如后退或前进。
     Navigate(NavigationDirection),
 }
 
 impl MouseButton {
-    /// Get all the mouse buttons in a list.
+    /// 获取列出所有鼠标按钮的列表。
     pub fn all() -> Vec<Self> {
         vec![
             MouseButton::Left,
@@ -478,27 +442,27 @@ impl MouseButton {
     }
 }
 
-/// A navigation direction, such as back or forward.
+/// 导航方向，例如后退或前进。
 #[derive(Hash, Default, PartialEq, Eq, Copy, Clone, Debug)]
 pub enum NavigationDirection {
-    /// The back button.
+    /// 后退按钮。
     #[default]
     Back,
 
-    /// The forward button.
+    /// 前进按钮。
     Forward,
 }
 
-/// A mouse move event from the platform.
+/// 来自平台的鼠标移动事件。
 #[derive(Clone, Debug, Default)]
 pub struct MouseMoveEvent {
-    /// The position of the mouse on the window.
+    /// 鼠标在窗口中的位置。
     pub position: Point<Pixels>,
 
-    /// The mouse button that was pressed, if any.
+    /// 按下的鼠标按钮（如果有）。
     pub pressed_button: Option<MouseButton>,
 
-    /// The modifiers that were held down when the mouse was moved.
+    /// 鼠标移动时按住的修饰键。
     pub modifiers: Modifiers,
 }
 
@@ -511,46 +475,42 @@ impl InputEvent for MouseMoveEvent {
 impl MouseEvent for MouseMoveEvent {}
 
 impl MouseMoveEvent {
-    /// Returns true if the left mouse button is currently held down.
+    /// 如果鼠标左键当前处于按住状态，则返回 true。
     pub fn dragging(&self) -> bool {
         self.pressed_button == Some(MouseButton::Left)
     }
 }
 
-/// One step of scrolling from a mouse wheel, trackpad, or touch pan.
+/// 来自鼠标滚轮、触控板或触摸平移的一次滚动步骤。
 #[derive(Clone, Debug, Default)]
 pub struct ScrollEvent {
-    /// The position the scroll targets. For touch pans this is where the pan
-    /// started, so the whole gesture stays with the container it began on.
+    /// 滚动所针对的位置。对于触摸平移，这是平移开始的位置，因此整个手势会留在其起始的容器上。
     pub position: Point<Pixels>,
 
-    /// The change in scroll position for this event.
+    /// 此事件的滚动位置变化量。
     pub delta: ScrollDelta,
 
-    /// The modifiers that were held down when the scroll happened.
+    /// 滚动发生时按住的修饰键。
     pub modifiers: Modifiers,
 
-    /// The phase of the scroll gesture.
+    /// 滚动手势的阶段。
     pub touch_phase: TouchPhase,
 
-    /// The kind of input that produced this scroll.
+    /// 产生此滚动的输入类型。
     pub source: ScrollSource,
 }
 
-/// The former name of [`ScrollEvent`].
+/// [`ScrollEvent`] 的旧名称。
 #[deprecated(note = "renamed to `ScrollEvent`")]
 pub type ScrollWheelEvent = ScrollEvent;
 
-/// The kind of input that produced a [`ScrollEvent`].
+/// 产生 [`ScrollEvent`] 的输入类型。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollSource {
-    /// A scroll the platform reported from a pointing device, such as a mouse
-    /// wheel or a trackpad. [`ScrollDelta::precise`] tells continuous devices
-    /// apart from wheel notches.
+    /// 平台从指针设备（例如鼠标滚轮或触控板）报告的滚动。[`ScrollDelta::precise`] 用于区分连续设备与滚轮刻度。
     #[default]
     Pointer,
-    /// A pan of a finger on a touchscreen, recognized by GPUI, including the
-    /// momentum GPUI synthesizes after the finger lifts.
+    /// 触摸屏上手指的平移，由 GPUI 识别，包括手指抬起后 GPUI 合成的惯性滚动。
     Touch,
 }
 
@@ -570,12 +530,12 @@ impl Deref for ScrollEvent {
     }
 }
 
-/// The scroll delta for a [`ScrollEvent`].
+/// [`ScrollEvent`] 的滚动增量。
 #[derive(Clone, Copy, Debug)]
 pub enum ScrollDelta {
-    /// An exact scroll delta in pixels.
+    /// 以像素为单位的精确滚动增量。
     Pixels(Point<Pixels>),
-    /// An inexact scroll delta in lines.
+    /// 以行为单位的不精确滚动增量。
     Lines(Point<f32>),
 }
 
@@ -585,23 +545,20 @@ impl Default for ScrollDelta {
     }
 }
 
-/// A pinch gesture event from the platform, generated when the user performs
-/// a pinch-to-zoom gesture (typically on a trackpad).
+/// 来自平台的捏合手势事件，在用户执行捏合缩放手势（通常是在触控板上）时生成。
 ///
 #[derive(Clone, Debug, Default)]
 pub struct PinchEvent {
-    /// The position of the pinch center on the window.
+    /// 捏合中心在窗口中的位置。
     pub position: Point<Pixels>,
 
-    /// The zoom delta for this event.
-    /// Positive values indicate zooming in, negative values indicate zooming out.
-    /// For example, 0.1 represents a 10% zoom increase.
+    /// 此事件的缩放增量。正值表示放大，负值表示缩小。例如，0.1 表示放大 10%。
     pub delta: f32,
 
-    /// The modifiers that were held down during the pinch gesture.
+    /// 捏合手势期间按住的修饰键。
     pub modifiers: Modifiers,
 
-    /// The phase of the pinch gesture.
+    /// 捏合手势的阶段。
     pub phase: TouchPhase,
 }
 
@@ -623,7 +580,7 @@ impl Deref for PinchEvent {
 }
 
 impl ScrollDelta {
-    /// Returns true if this is a precise scroll delta in pixels.
+    /// 如果这是以像素为单位的精确滚动增量，则返回 true。
     pub fn precise(&self) -> bool {
         match self {
             ScrollDelta::Pixels(_) => true,
@@ -631,7 +588,7 @@ impl ScrollDelta {
         }
     }
 
-    /// Converts this scroll event into exact pixels.
+    /// 将此滚动事件转换为精确的像素值。
     pub fn pixel_delta(&self, line_height: Pixels) -> Point<Pixels> {
         match self {
             ScrollDelta::Pixels(delta) => *delta,
@@ -639,10 +596,8 @@ impl ScrollDelta {
         }
     }
 
-    /// Combines two scroll deltas into one.
-    /// If the signs of the deltas are the same (both positive or both negative),
-    /// the deltas are added together. If the signs are opposite, the second delta
-    /// (other) is used, effectively overriding the first delta.
+    /// 将两个滚动增量合并为一个。
+    /// 如果两个增量的符号相同（均为正或均为负），则将两个增量相加。如果符号相反，则使用第二个增量（other），实际上覆盖第一个增量。
     pub fn coalesce(self, other: ScrollDelta) -> ScrollDelta {
         match (self, other) {
             (ScrollDelta::Pixels(a), ScrollDelta::Pixels(b)) => {
@@ -682,14 +637,14 @@ impl ScrollDelta {
     }
 }
 
-/// A mouse exit event from the platform, generated when the mouse leaves the window.
+/// 来自平台的鼠标离开事件，在鼠标离开窗口时生成。
 #[derive(Clone, Debug, Default)]
 pub struct MouseExitEvent {
-    /// The position of the mouse relative to the window.
+    /// 鼠标相对于窗口的位置。
     pub position: Point<Pixels>,
-    /// The mouse button that was pressed, if any.
+    /// 按下的鼠标按钮（如果有）。
     pub pressed_button: Option<MouseButton>,
-    /// The modifiers that were held down when the mouse was moved.
+    /// 鼠标移动时按住的修饰键。
     pub modifiers: Modifiers,
 }
 
@@ -710,37 +665,35 @@ impl Deref for MouseExitEvent {
     }
 }
 
-/// A collection of paths from the platform, such as from a file drop.
+/// 来自平台的一组路径，例如文件拖放产生的路径。
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct ExternalPaths(pub SmallVec<[PathBuf; 2]>);
 
 impl ExternalPaths {
-    /// Convert this collection of paths into a slice.
+    /// 将此路径集合转换为切片。
     pub fn paths(&self) -> &[PathBuf] {
         &self.0
     }
 }
 
-/// Data offered to the platform when an internal drag leaves the window and is
-/// promoted to a native drag session.
+/// 当内部拖动离开窗口并提升为原生拖动会话时提供给平台的数据。
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub enum ExternalDragPayload {
-    /// Real on-disk paths, handed to the platform as an outbound file drag.
+    /// 真实的磁盘路径，作为向外的文件拖动交给平台。
     Files(FileDragPaths),
 }
 
-/// Paths handed to the platform for a native file drag. Directory metadata is
-/// provided by the caller to avoid querying it when the platform drag starts.
+/// 为原生文件拖动交给平台的路径。目录元数据由调用方提供，以避免在平台拖动开始时查询它。
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct FileDragPaths(SmallVec<[(PathBuf, bool); 2]>);
 
 impl FileDragPaths {
-    /// Creates a native file-drag payload from paths paired with whether each path is a directory.
+    /// 根据路径以及每个路径是否为目录的配对信息，创建原生文件拖动负载。
     pub fn new(entries: impl IntoIterator<Item = (PathBuf, bool)>) -> Self {
         Self(entries.into_iter().collect())
     }
 
-    /// The dragged paths, each paired with whether it is a directory.
+    /// 被拖动的路径，每个路径都与它是否为目录配对。
     pub fn entries(&self) -> &[(PathBuf, bool)] {
         &self.0
     }
@@ -753,29 +706,29 @@ impl Render for ExternalPaths {
     }
 }
 
-/// A file drop event from the platform, generated when files are dragged and dropped onto the window.
+/// 来自平台的文件拖放事件，在文件被拖动并放到窗口上时生成。
 #[derive(Debug, Clone)]
 pub enum FileDropEvent {
-    /// The files have entered the window.
+    /// 文件已进入窗口。
     Entered {
-        /// The position of the mouse relative to the window.
+        /// 鼠标相对于窗口的位置。
         position: Point<Pixels>,
-        /// The paths of the files that are being dragged.
+        /// 正在拖动的文件路径。
         paths: ExternalPaths,
     },
-    /// The files are being dragged over the window
+    /// 文件正在窗口上方拖动。
     Pending {
-        /// The position of the mouse relative to the window.
+        /// 鼠标相对于窗口的位置。
         position: Point<Pixels>,
     },
-    /// The files have been dropped onto the window.
+    /// 文件已被放到窗口上。
     Submit {
-        /// The position of the mouse relative to the window.
+        /// 鼠标相对于窗口的位置。
         position: Point<Pixels>,
     },
-    /// The user has stopped dragging the files over the window.
+    /// 用户已停止在窗口上方拖动文件。
     Exited,
-    /// The platform-owned drag session has ended.
+    /// 平台拥有的拖动会话已结束。
     Ended,
 }
 
@@ -787,39 +740,38 @@ impl InputEvent for FileDropEvent {
 }
 impl MouseEvent for FileDropEvent {}
 
-/// An enum corresponding to all kinds of platform input events.
+/// 对应各种平台输入事件的枚举。
 #[derive(Clone, Debug)]
 pub enum PlatformInput {
-    /// A key was pressed.
+    /// 按下了按键。
     KeyDown(KeyDownEvent),
-    /// A key was released.
+    /// 松开了按键。
     KeyUp(KeyUpEvent),
-    /// The keyboard modifiers were changed.
+    /// 键盘修饰键发生了变化。
     ModifiersChanged(ModifiersChangedEvent),
-    /// The mouse was pressed.
+    /// 按下了鼠标。
     MouseDown(MouseDownEvent),
-    /// The mouse was released.
+    /// 松开了鼠标。
     MouseUp(MouseUpEvent),
-    /// Mouse pressure.
+    /// 鼠标压力。
     MousePressure(MousePressureEvent),
-    /// The mouse was moved.
+    /// 移动了鼠标。
     MouseMove(MouseMoveEvent),
-    /// The mouse exited the window.
+    /// 鼠标离开了窗口。
     MouseExited(MouseExitEvent),
-    /// A mouse wheel or trackpad scrolled. Touch pans reach the window as
-    /// [`PlatformInput::Touch`] and are recognized into scrolls by GPUI.
+    /// 鼠标滚轮或触控板发生了滚动。触摸平移以 [`PlatformInput::Touch`] 到达窗口，并由 GPUI 识别为滚动。
     Scroll(ScrollEvent),
-    /// A pinch gesture was performed.
+    /// 执行了捏合手势。
     Pinch(PinchEvent),
-    /// A long-press gesture recognized from touch input.
+    /// 从触摸输入识别出的长按手势。
     LongPress(LongPressEvent),
-    /// A direct touch drag claimed by an element.
+    /// 由元素认领的直接触摸拖动。
     TouchDrag(TouchDragEvent),
-    /// A back-navigation gesture recognized by the platform.
+    /// 由平台识别的返回导航手势。
     BackGesture(BackGestureEvent),
-    /// Files were dragged and dropped onto the window.
+    /// 文件被拖动并放到窗口上。
     FileDrop(FileDropEvent),
-    /// A raw touch event on a touch screen.
+    /// 触摸屏上的原始触摸事件。
     Touch(TouchEvent),
 }
 
@@ -864,8 +816,7 @@ impl PlatformInput {
         }
     }
 
-    /// A short static name for this input's variant, for diagnostics and
-    /// telemetry.
+    /// 此输入变体的简短静态名称，用于诊断和遥测。
     pub fn kind_name(&self) -> &'static str {
         match self {
             PlatformInput::KeyDown(_) => "key_down",
@@ -886,7 +837,7 @@ impl PlatformInput {
         }
     }
 
-    /// Returns the touch event contained in this input, if any.
+    /// 返回此输入中包含的触摸事件（如果有）。
     pub fn touch_event(&self) -> Option<&TouchEvent> {
         match self {
             PlatformInput::Touch(event) => Some(event),

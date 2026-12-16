@@ -1,26 +1,22 @@
 ---
-title: "Overview"
-description: "Find the GPUI concepts you need to build an app."
+title: "概述"
+description: "找到构建应用所需的 GPUI 概念。"
 ---
 
-# Overview
+# 概述
 
-Once you have a window open, choose where to store your app's state and how to
-draw it. `App` owns entity state. You access it through contexts such as `App`
-and `Context<T>`.
+打开窗口后，接下来要选择将应用状态保存在哪里，以及如何绘制它。`App` 拥有实体状态。你可以通过 `App` 和 `Context<T>` 等上下文访问它。
 
-To draw that state, use a view: an entity whose type implements `Render`. GPUI
-starts each frame at the window's root view. Your views build the element tree,
-and GPUI lays it out and paints it.
+要绘制这些状态，请使用视图：一种类型实现了 `Render` 的实体。GPUI 每帧从窗口的根视图开始。你的视图构建元素树，GPUI 对其进行布局和绘制。
 
-## Find the concept you need {#find-the-concept-you-need}
+## 找到你需要的概念 {#find-the-concept-you-need}
 
-| If you want to…                                    | Read                                      |
-| -------------------------------------------------- | ----------------------------------------- |
-| Store state and share it between parts of your app | [Entities and Data Flow](./entities.md)   |
-| Understand `App`, `Context<T>`, and `Window`       | [Contexts](./contexts.md)                 |
-| Draw UI and lay it out                             | [Views and Elements](./views-elements.md) |
-| Control which element receives keyboard input      | [Focus](./focus.md)                       |
-| Handle keyboard shortcuts                          | [Actions and Key Bindings](./actions.md)  |
-| Run work off the foreground thread                 | [Async and Background Work](./async.md)   |
-| Test a view with simulated input                   | [Testing](./testing.md)                   |
+| 如果你想……                             | 请阅读                                    |
+| -------------------------------------- | ----------------------------------------- |
+| 保存状态并在应用各部分之间共享         | [实体与数据流](./entities.md)             |
+| 理解 `App`、`Context<T>` 和 `Window`   | [上下文](./contexts.md)                   |
+| 绘制并布局 UI                          | [视图与元素](./views-elements.md)         |
+| 控制哪个元素接收键盘输入               | [焦点](./focus.md)                        |
+| 处理键盘快捷键                         | [动作与按键绑定](./actions.md)            |
+| 在前台线程之外运行工作                 | [异步与后台工作](./async.md)              |
+| 用模拟输入测试视图                     | [测试](./testing.md)                      |

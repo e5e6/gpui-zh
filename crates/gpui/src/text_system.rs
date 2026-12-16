@@ -1,13 +1,18 @@
-mod font_fallbacks;
-mod font_features;
-mod line;
-mod line_layout;
-mod line_wrapper;
+pub mod font_fallbacks;
+pub mod font_features;
+pub mod line;
+pub mod line_layout;
+pub mod line_wrapper;
 
+#[doc(hidden)]
 pub use font_fallbacks::*;
+#[doc(hidden)]
 pub use font_features::*;
+#[doc(hidden)]
 pub use line::*;
+#[doc(hidden)]
 pub use line_layout::*;
+#[doc(hidden)]
 pub use line_wrapper::*;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Priority"],"struct":["BackgroundExecutor","DedicatedExecutor","FallibleTask","ForegroundExecutor","SchedulerLocalExecutor","Scope","SendForegroundExecutor","Task"],"trait":["TaskExt"]};

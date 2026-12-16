@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Host","Inner","RedirectPolicy"],"fn":["read_no_proxy_from_env","read_proxy_from_env"],"struct":["AsyncBody","BlockedHttpClient","Builder","CustomHeaders","HttpClientWithProxy","HttpClientWithUrl","Json","Method","Request","RequestTimeout","Response","StatusCode","Uri","Url"],"trait":["HttpClient","HttpRequestExt","RequestBuilderExt"]};

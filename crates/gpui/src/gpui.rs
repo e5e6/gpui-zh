@@ -21,45 +21,46 @@ pub extern crate subsecond;
 extern crate self as gpui;
 
 pub mod colors;
+#[doc(hidden)]
 pub mod prelude;
 pub mod profiler;
 
 #[macro_use]
-mod action;
-mod app;
+pub mod action;
+pub mod app;
 mod arena;
-mod asset_cache;
-mod assets;
+pub mod asset_cache;
+pub mod assets;
 mod bounds_tree;
-mod color;
-mod element;
-mod elements;
-mod executor;
-mod geometry;
-mod gestures;
-mod global;
-mod input;
-mod inspector;
-mod interactive;
+pub mod color;
+pub mod element;
+pub mod elements;
+pub mod executor;
+pub mod geometry;
+pub mod gestures;
+pub mod global;
+pub mod input;
+pub mod inspector;
+pub mod interactive;
 mod key_dispatch;
-mod keymap;
-mod path_builder;
+pub mod keymap;
+pub mod path_builder;
 mod path_winding;
-mod platform;
+pub mod platform;
 mod platform_scheduler;
-mod scene;
+pub mod scene;
 mod shared_uri;
-mod spring;
-mod style;
-mod styled;
-mod subscription;
-mod svg_renderer;
+pub mod spring;
+pub mod style;
+pub mod styled;
+pub mod subscription;
+pub mod svg_renderer;
 mod tab_stop;
-mod taffy;
-mod text_system;
-mod util;
-mod view;
-mod window;
+pub mod taffy;
+pub mod text_system;
+pub mod util;
+pub mod view;
+pub mod window;
 
 #[cfg(feature = "profiler")]
 mod debug_overlay;
@@ -109,44 +110,92 @@ pub mod private {
 #[cfg(any(target_os = "windows", target_os = "linux", target_family = "wasm"))]
 pub use queue::{PriorityQueueReceiver, PriorityQueueSender};
 
+pub mod accesskit_crate {
+    pub use accesskit::{Action as AccessibleAction, Orientation, Role, Toggled};
+}
+
+#[doc(hidden)]
 pub use accesskit::{Action as AccessibleAction, Orientation, Role, Toggled};
+#[doc(hidden)]
 pub use action::*;
 pub use anyhow::Result;
+#[doc(hidden)]
 pub use app::*;
+#[doc(hidden)]
 pub use asset_cache::*;
+#[doc(hidden)]
 pub use assets::*;
+#[doc(hidden)]
 pub use color::*;
+#[doc(hidden)]
 pub use element::*;
+#[doc(hidden)]
 pub use elements::*;
+#[doc(hidden)]
 pub use executor::*;
+#[doc(hidden)]
 pub use geometry::*;
+#[doc(hidden)]
 pub use gestures::*;
+#[doc(hidden)]
 pub use global::*;
+
+pub mod gpui_macros {
+    pub use gpui_macros::{
+        AppContext, IntoElement, Render, VisualContext, bench, property_test, register_action, test,
+    };
+}
+
+#[doc(hidden)]
 pub use gpui_macros::{
     AppContext, IntoElement, Render, VisualContext, bench, property_test, register_action, test,
 };
 pub use gpui_shared_string::*;
 pub use gpui_util::arc_cow::ArcCow;
+#[doc(hidden)]
 pub use input::*;
+#[doc(hidden)]
 pub use inspector::*;
+#[doc(hidden)]
 pub use interactive::*;
+#[doc(hidden)]
 pub use keymap::*;
+#[doc(hidden)]
 pub use path_builder::*;
 pub(crate) use path_winding::*;
+#[doc(hidden)]
 pub use platform::*;
+#[doc(hidden)]
 pub use profiler::*;
+
+pub mod refineable {
+    pub use refineable::*;
+}
+
+#[doc(hidden)]
 pub use refineable::*;
+#[doc(hidden)]
 pub use scene::*;
 pub use shared_uri::*;
+#[doc(hidden)]
 pub use spring::*;
+#[doc(hidden)]
 pub use style::*;
+#[doc(hidden)]
 pub use styled::*;
+#[doc(hidden)]
 pub use subscription::*;
+#[doc(hidden)]
 pub use svg_renderer::*;
+#[doc(hidden)]
 pub use taffy::{AvailableSpace, LayoutId};
+#[doc(hidden)]
 pub use text_system::*;
+#[doc(hidden)]
 pub use util::{FutureExt, Timeout};
+#[doc(hidden)]
 pub use view::*;
+#[doc(hidden)]
 pub use window::*;
 
 #[cfg(not(target_family = "wasm"))]

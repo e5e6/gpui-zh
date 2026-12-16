@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["FontRun","LineLayout","ShapedGlyph","ShapedGlyphs","ShapedRun","WrapBoundary","WrappedLineLayout"]};

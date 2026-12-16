@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":["border_style_methods","box_shadow_style_methods","cursor_style_methods","margin_style_methods","overflow_style_methods","padding_style_methods","position_style_methods","visibility_style_methods"],"mod":["styled_reflection"],"trait":["Styled"]};

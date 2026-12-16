@@ -15,7 +15,7 @@ use crate::{
 };
 use gpui_util::ResultExt;
 
-/// An SVG element.
+/// SVG 元素。
 pub struct Svg {
     interactivity: Interactivity,
     transformation: Option<TimedTransformation>,
@@ -25,7 +25,7 @@ pub struct Svg {
     data_path: Option<SharedString>,
 }
 
-/// Create a new SVG element.
+/// 创建新的 SVG 元素。
 #[track_caller]
 pub fn svg() -> Svg {
     Svg {
@@ -39,20 +39,19 @@ pub fn svg() -> Svg {
 }
 
 impl Svg {
-    /// Set the path to the SVG file for this element.
+    /// 设置此元素所用 SVG 文件的路径。
     pub fn path(mut self, path: impl Into<SharedString>) -> Self {
         self.path = Some(path.into());
         self
     }
 
-    /// Set the path to the SVG file for this element.
+    /// 设置此元素所用 SVG 文件的路径。
     pub fn external_path(mut self, path: impl Into<SharedString>) -> Self {
         self.external_path = Some(path.into());
         self
     }
 
-    /// Set the raw SVG data for this element.
-    /// The SVG will be rendered directly from the provided bytes.
+    /// 设置此元素的原始 SVG 数据。SVG 将直接根据提供的字节进行渲染。
     pub fn data(mut self, data: &[u8]) -> Self {
         // Generate a unique deterministic path based on the data hash for caching
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -64,22 +63,17 @@ impl Svg {
         self
     }
 
-    /// Transform the SVG element with the given transformation.
-    /// Note that this won't effect the hitbox or layout of the element, only the rendering.
+    /// 使用给定的变换对 SVG 元素进行变换。注意，这不会影响元素的命中框或布局，只会影响渲染。
     pub fn with_transformation(mut self, transformation: Transformation) -> Self {
         self.transformation = Some(transformation.into());
         self
     }
 
-    /// Continuously animate the SVG between two transformations, phase-locked to the
-    /// app's shared animation clock like [`crate::Animation::repeat_synced`].
+    /// 在两个变换之间持续为 SVG 添加动画，并像 [`crate::Animation::repeat_synced`] 一样与应用的共享动画时钟保持相位锁定。
     ///
-    /// The SVG is painted once. On later frames the window moves it in the scene it
-    /// already has and presents that again, instead of re-rendering this view.
+    /// SVG 只绘制一次。在后续帧中，窗口会在其已有场景中移动它并再次呈现，而不是重新渲染此视图。
     ///
-    /// This replaces [`Self::with_transformation`], and like it doesn't affect layout
-    /// or hit testing. The SVG is still clipped and ordered by the bounds of its
-    /// starting transformation, so keep its motion close to them.
+    /// 这会替换 [`Self::with_transformation`]，并且与它一样不会影响布局或命中测试。SVG 仍按其起始变换的边界进行裁剪和排序，因此请让其运动范围尽量靠近这些边界。
     pub fn with_timed_transformation(mut self, transformation: TimedTransformation) -> Self {
         self.transformation = Some(transformation);
         self
@@ -239,7 +233,7 @@ impl InteractiveElement for Svg {
     }
 }
 
-/// A transformation to apply to an SVG element.
+/// 应用于 SVG 元素的变换。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Transformation {
     scale: Size<f32>,
@@ -260,7 +254,7 @@ impl Default for Transformation {
 }
 
 impl Transformation {
-    /// Create a new Transformation with the specified scale along each axis.
+    /// 创建沿每个轴使用指定缩放比例的新变换。
     pub fn scale(scale: Size<f32>) -> Self {
         Self {
             scale,
@@ -268,7 +262,7 @@ impl Transformation {
         }
     }
 
-    /// Create a new Transformation with the specified translation.
+    /// 创建使用指定平移的新变换。
     pub fn translate(translate: Point<Pixels>) -> Self {
         Self {
             translate,
@@ -276,7 +270,7 @@ impl Transformation {
         }
     }
 
-    /// Create a new Transformation with the specified rotation in radians.
+    /// 创建使用指定弧度旋转的新变换。
     pub fn rotate(rotate: impl Into<Radians>) -> Self {
         let rotate = rotate.into();
         Self {
@@ -285,7 +279,7 @@ impl Transformation {
         }
     }
 
-    /// Create a new Transformation that multiplies the SVG's alpha by `alpha`.
+    /// 创建一个将 SVG 的 alpha 乘以 `alpha` 的新变换。
     pub fn alpha(alpha: f32) -> Self {
         Self {
             alpha,
@@ -293,8 +287,7 @@ impl Transformation {
         }
     }
 
-    /// Update the alpha factor of this transformation. Unlike an element's
-    /// opacity, this only applies to the SVG itself.
+    /// 更新此变换的 alpha 因子。与元素的不透明度不同，这仅应用于 SVG 本身。
     pub fn with_alpha(mut self, alpha: f32) -> Self {
         self.alpha = alpha;
         self
@@ -304,19 +297,19 @@ impl Transformation {
         self.alpha
     }
 
-    /// Update the scaling factor of this transformation.
+    /// 更新此变换的缩放因子。
     pub fn with_scaling(mut self, scale: Size<f32>) -> Self {
         self.scale = scale;
         self
     }
 
-    /// Update the translation value of this transformation.
+    /// 更新此变换的平移值。
     pub fn with_translation(mut self, translate: Point<Pixels>) -> Self {
         self.translate = translate;
         self
     }
 
-    /// Update the rotation angle of this transformation.
+    /// 更新此变换的旋转角度。
     pub fn with_rotation(mut self, rotate: impl Into<Radians>) -> Self {
         self.rotate = rotate.into();
         self
@@ -336,21 +329,19 @@ impl Transformation {
     }
 }
 
-/// How a value's rate of change varies over one pass of a [`TimedTransformation`].
+/// 在一个 [`TimedTransformation`] 周期内，值的变化率如何变化。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Easing {
-    /// A constant rate.
+    /// 恒定速率。
     #[default]
     Linear,
-    /// Starts slowly and accelerates.
+    /// 开始较慢并逐渐加速。
     Quadratic,
-    /// Starts and ends slowly, and speeds up in the middle.
+    /// 开始和结束时较慢，中间加速。
     EaseInOut,
-    /// Starts quickly and decelerates to a stop.
+    /// 开始很快，然后减速直至停止。
     EaseOutQuint,
-    /// Two quick beats, a strong one then a weaker one, followed by a rest.
-    /// Unlike the other easings it ends where it started, so the value
-    /// reaches `to` at the first beat and is back at `from` by the end.
+    /// 两次快速搏动，先强后弱，然后停歇。与其他缓动不同，它最终回到起点，因此值会在第一次搏动时达到 `to`，并在结束时回到 `from`。
     Heartbeat,
 }
 
@@ -366,11 +357,9 @@ impl Easing {
     }
 }
 
-/// A [`Transformation`] that repeatedly moves from one pose to another over a
-/// period, for [`Svg::with_timed_transformation`].
+/// 在一个周期内反复从一个姿态移动到另一个姿态的 [`Transformation`]，用于 [`Svg::with_timed_transformation`]。
 ///
-/// Each value of the transformation has its own [`Easing`], so for example an
-/// SVG can grow quickly at first while fading at a constant rate.
+/// 变换的每个值都有自己的 [`Easing`]，因此例如 SVG 可以一开始快速放大，同时以恒定速率淡出。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TimedTransformation {
     period: Duration,
@@ -385,8 +374,7 @@ pub struct TimedTransformation {
 }
 
 impl TimedTransformation {
-    /// Create a timed transformation that repeats every `period`. It animates
-    /// nothing until [`Self::from`] and [`Self::to`] differ.
+    /// 创建每隔 `period` 重复一次的定时变换。在 [`Self::from`] 和 [`Self::to`] 不同之前，它不会产生任何动画。
     pub fn new(period: Duration) -> Self {
         Self {
             period,
@@ -401,8 +389,7 @@ impl TimedTransformation {
         }
     }
 
-    /// Create a timed transformation that turns `from` clockwise, one full
-    /// turn per `period`.
+    /// 创建一个让 `from` 顺时针旋转的定时变换，每个 `period` 转一整圈。
     pub fn rotation(period: Duration, from: Transformation) -> Self {
         Self::new(period)
             .from(from)
@@ -413,19 +400,19 @@ impl TimedTransformation {
         !self.period.is_zero() && self.from != self.to
     }
 
-    /// Set the transformation at the start of each period.
+    /// 设置每个周期开始时的变换。
     pub fn from(mut self, transformation: Transformation) -> Self {
         self.from = transformation;
         self
     }
 
-    /// Set the transformation reached at the end of each period.
+    /// 设置每个周期结束时达到的变换。
     pub fn to(mut self, transformation: Transformation) -> Self {
         self.to = transformation;
         self
     }
 
-    /// Set the easing of every value.
+    /// 设置所有值的缓动。
     pub fn with_easing(mut self, easing: Easing) -> Self {
         self.scale_easing = easing;
         self.translation_easing = easing;
@@ -434,40 +421,37 @@ impl TimedTransformation {
         self
     }
 
-    /// Set the easing of the scale.
+    /// 设置缩放的缓动。
     pub fn with_scale_easing(mut self, easing: Easing) -> Self {
         self.scale_easing = easing;
         self
     }
 
-    /// Set the easing of the translation.
+    /// 设置平移的缓动。
     pub fn with_translation_easing(mut self, easing: Easing) -> Self {
         self.translation_easing = easing;
         self
     }
 
-    /// Set the easing of the rotation.
+    /// 设置旋转的缓动。
     pub fn with_rotation_easing(mut self, easing: Easing) -> Self {
         self.rotation_easing = easing;
         self
     }
 
-    /// Set the easing of the alpha.
+    /// 设置 alpha 的缓动。
     pub fn with_alpha_easing(mut self, easing: Easing) -> Self {
         self.alpha_easing = easing;
         self
     }
 
-    /// Move from the start to the end and back again within each period,
-    /// instead of jumping back to the start.
+    /// 在每个周期内从起点移到终点再返回，而不是跳回起点。
     pub fn alternate(mut self) -> Self {
         self.alternate = true;
         self
     }
 
-    /// Present at most `max_fps` frames per second while nothing but timed
-    /// transformations needs a frame. The least restrictive limit in a window
-    /// wins. Values that are not finite and positive are ignored.
+    /// 当除定时变换之外没有任何内容需要新帧时，每秒最多呈现 `max_fps` 帧。窗口中最宽松的限制生效。非有限值和非正值会被忽略。
     pub fn with_max_fps(mut self, max_fps: f32) -> Self {
         if max_fps.is_finite() && max_fps > 0.0 {
             self.min_frame_interval = Some(Duration::from_secs_f64(1.0 / max_fps as f64));
@@ -523,7 +507,7 @@ impl TimedTransformation {
 }
 
 impl From<Transformation> for TimedTransformation {
-    /// A timed transformation that stays at `transformation`.
+    /// 一种停留在 `transformation` 的定时变换。
     fn from(transformation: Transformation) -> Self {
         Self::new(Duration::ZERO)
             .from(transformation)

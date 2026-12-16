@@ -18,31 +18,22 @@ use std::{
     sync::Arc,
 };
 
-/// An [`Element`] that renders text.
+/// 渲染文本的 [`Element`]。
 ///
-/// In general, [`Text`] objects should be created via the [`text`] macro:
+/// 一般而言，[`Text`] 对象应通过 [`text`](crate::text!) 宏创建：
 /// ```rust
 /// # use gpui::*;
 /// # fn render() -> impl IntoElement {
 /// div().child(text!("hello"))
 /// # }
 /// ```
-/// ## IDs and Accessibility
+/// ## ID 与无障碍
 ///
-/// [`Text`] elements have an ID. This ID is primarily used to produce nodes in
-/// the accessibility tree, which allows the text to be visible to screen
-/// readers and other assistive technologies.
+/// [`Text`] 元素具有一个 ID。此 ID 主要用于在无障碍树中生成节点，从而使文本可被屏幕阅读器和其他辅助技术访问。
 ///
-/// This ID is stable across frames. If the same text, with the same ID, is
-/// present in two consecutive frames, no updates are reported to the screen
-/// reader. If the text changes, but the ID stays the same, then the screen
-/// reader will be notified that a text node's content has changed. **However**,
-/// if the ID changes, then the screen reader will be notified that a node has
-/// been removed, and a new node has been added.
+/// 此 ID 在帧之间保持稳定。如果相同的文本在连续两帧中具有相同的 ID，则不会向屏幕阅读器报告任何更新。如果文本发生变化但 ID 保持不变，则屏幕阅读器会收到通知，得知文本节点的内容已改变。**但是**，如果 ID 改变，屏幕阅读器会收到通知，得知某个节点已被移除，并添加了一个新节点。
 ///
-/// When using the [`text`] macro, each invocation of the macro will get a
-/// unique ID, derived from its position in the source code (filename, line, and
-/// column). For example:
+/// 使用 [`text`](crate::text!) 宏时，每次宏调用都会获得一个唯一 ID，该 ID 源自其在源代码中的位置（文件名、行号和列号）。例如：
 /// ```rust
 /// # use gpui::*;
 /// let x = text!("hello");
@@ -56,13 +47,9 @@ use std::{
 /// // equal, because the same `text!` invocation produced them
 /// assert_eq!(x.id(), y.id());
 /// ```
-/// When the contents of an invocation of [`text`] do not change, this
-/// distinction is less relevant (with the caveat that you still need to take
-/// care to ensure that duplicate IDs do not appear).
+/// 当 [`text`](crate::text!) 调用的内容不发生变化时，这一区别就不那么重要（但需要注意，你仍需确保不出现重复的 ID）。
 ///
-/// However, when a [`text`] invocation's argument *does* change, you should
-/// consider whether this change should be reported as a node "updating its
-/// contents", or an old node being destroyed and a new node being created.
+/// 然而，当 [`text`](crate::text!) 调用的参数*确实*发生变化时，你应考虑应将此变化报告为节点“更新内容”，还是旧节点被销毁并创建新节点。
 #[derive(Debug, Clone)]
 pub struct Text {
     id: Option<ElementId>,
@@ -70,42 +57,37 @@ pub struct Text {
 }
 
 impl Text {
-    /// Create a new [`Text`] element with a specific ID.
+    /// 创建具有特定 ID 的新 [`Text`] 元素。
     ///
-    /// If you want a unique ID to be assigned automatically, use the [`text`]
-    /// macro. The docs for [`Text`] have more detail about choosing IDs.
+    /// 如果你希望自动分配唯一 ID，请使用 [`text`](crate::text!) 宏。[`Text`] 的文档提供了有关选择 ID 的更多细节。
     #[inline]
     pub const fn new(id: ElementId, text: SharedString) -> Self {
         Self { id: Some(id), text }
     }
 
-    /// Create a new [`Text`] element that is inaccessible to screen readers.
+    /// 创建一个屏幕阅读器无法访问的新 [`Text`] 元素。
     ///
-    /// In order for text to be accessible to screen readers, it must have an ID
-    /// provided. If you want text to be accessible, either use [`text`] to have
-    /// an ID automatically assigned, or use [`Text::new`] to manually assign an
-    /// ID.
+    /// 要使文本可被屏幕阅读器访问，必须为其提供 ID。如果你希望文本可访问，请使用 [`text`](crate::text!) 自动分配 ID，或使用 [`Text::new`] 手动分配 ID。
     ///
-    /// This function is intended for use inside custom UI components, where
-    /// accessible properties may be set on parent containers.
+    /// 此函数适用于自定义 UI 组件内部，在这些组件中，可访问属性可能会设置在父容器上。
     #[inline]
     pub const fn new_inaccessible(text: SharedString) -> Self {
         Self { id: None, text }
     }
 
-    /// The ID of this [`Text`] element.
+    /// 此 [`Text`] 元素的 ID。
     #[inline]
     pub const fn id(&self) -> Option<&ElementId> {
         self.id.as_ref()
     }
 
-    /// Produce a new [`Text`] with the given `id`.
+    /// 生成具有给定 `id` 的新 [`Text`]。
     pub fn with_id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = Some(id.into());
         self
     }
 
-    /// The text that this [`Text`] element will display.
+    /// 此 [`Text`] 元素将显示的文本。
     #[inline]
     pub const fn text(&self) -> &SharedString {
         &self.text
@@ -125,9 +107,7 @@ impl DerefMut for Text {
     }
 }
 
-/// Trivial hash function for the location information produced by the [`text`]
-/// macro. Not covered by semver guarantees. Performance is not particularly
-/// significant because it's only used on small strings in const contexts.
+/// 用于 [`text`](crate::text!) 宏生成的位置信息的简单哈希函数。不受 semver 保证。性能并不特别重要，因为它只用于常量上下文中的小字符串。
 #[doc(hidden)]
 pub const fn __hash_text_macro_location_unstable_do_not_use(s: &'static str) -> u64 {
     const BASIS: u64 = 0xcbf29ce484222325;
@@ -144,7 +124,7 @@ pub const fn __hash_text_macro_location_unstable_do_not_use(s: &'static str) -> 
     hash
 }
 
-/// Create a new [`Text`] element.
+/// 创建新的 [`Text`] 元素。
 ///
 /// ```rust
 /// # use gpui::*;
@@ -153,9 +133,7 @@ pub const fn __hash_text_macro_location_unstable_do_not_use(s: &'static str) -> 
 ///
 /// ```
 ///
-/// Text created with this macro is *accessible*. The macro generates an ID
-/// based on the source location. See the docs for [`Text`] for a more in-depth
-/// explanation of the significance of the ID of a [`Text`] element.
+/// 使用此宏创建的文本是*可访问*的。该宏会基于源代码位置生成一个 ID。有关 [`Text`] 元素 ID 意义的更深入解释，请参阅 [`Text`] 的文档。
 #[macro_export]
 macro_rules! text {
     (id = $id:expr, $text:expr) => {{ $crate::Text::new($id.into(), $text.into()) }};
@@ -359,11 +337,9 @@ impl Element for SharedString {
     }
 }
 
-/// Renders text with runs of different styles.
+/// 渲染具有不同样式文本段的文本。
 ///
-/// Callers are responsible for setting the correct style for each run.
-/// For text with a uniform style, you can usually avoid calling this constructor
-/// and just pass text directly.
+/// 调用方负责为每个文本段设置正确的样式。对于样式统一的文本，通常可以避免调用此构造函数，直接传递文本即可。
 pub struct StyledText {
     text: SharedString,
     runs: Option<Vec<TextRun>>,
@@ -373,7 +349,7 @@ pub struct StyledText {
 }
 
 impl StyledText {
-    /// Construct a new styled text element from the given string.
+    /// 根据给定字符串构造新的样式化文本元素。
     pub fn new(text: impl Into<SharedString>) -> Self {
         StyledText {
             text: text.into(),
@@ -384,13 +360,12 @@ impl StyledText {
         }
     }
 
-    /// Get the layout for this element. This can be used to map indices to pixels and vice versa.
+    /// 获取此元素的布局。它可用于在索引与像素之间相互映射。
     pub fn layout(&self) -> &TextLayout {
         &self.layout
     }
 
-    /// Set the styling attributes for the given text, as well as
-    /// as any ranges of text that have had their style customized.
+    /// 为给定文本设置样式属性，并为任何样式被自定义的文本范围设置属性。
     pub fn with_default_highlights(
         self,
         default_style: &TextStyle,
@@ -404,8 +379,7 @@ impl StyledText {
         self.with_runs(runs)
     }
 
-    /// Set the styling attributes for the given text, as well as
-    /// as any ranges of text that have had their style customized.
+    /// 为给定文本设置样式属性，并为任何样式被自定义的文本范围设置属性。
     pub fn with_highlights(
         mut self,
         highlights: impl IntoIterator<Item = (Range<usize>, HighlightStyle)>,
@@ -453,14 +427,11 @@ impl StyledText {
         runs
     }
 
-    /// Override the font family for specific byte ranges of the text.
+    /// 为文本的特定字节范围覆盖字体族。
     ///
-    /// This is resolved lazily at layout time, so the overrides are applied
-    /// on top of the inherited text style from the parent element.
-    /// Can be combined with [`with_highlights`](Self::with_highlights).
+    /// 此覆盖在布局时惰性解析，因此会应用在从父元素继承的文本样式之上。可与 [`with_highlights`](Self::with_highlights) 结合使用。
     ///
-    /// The overrides must be sorted by range start and non-overlapping.
-    /// Each override range must fall on character boundaries.
+    /// 覆盖范围必须按范围起点排序且互不重叠。每个覆盖范围必须落在字符边界上。
     pub fn with_font_family_overrides(
         mut self,
         overrides: impl IntoIterator<Item = (Range<usize>, SharedString)>,
@@ -498,7 +469,7 @@ impl StyledText {
         }
     }
 
-    /// Set the text runs for this piece of text.
+    /// 设置这段文本的文本段。
     pub fn with_runs(mut self, runs: Vec<TextRun>) -> Self {
         let mut text = &*self.text;
         for run in &runs {
@@ -577,7 +548,7 @@ impl Element for StyledText {
     }
 }
 
-/// The Layout for TextElement. This can be used to map indices to pixels and vice versa.
+/// TextElement 的布局。它可用于在索引与像素之间相互映射。
 #[derive(Default, Clone)]
 pub struct TextLayout(Rc<RefCell<Option<TextLayoutInner>>>);
 
@@ -870,14 +841,12 @@ impl TextLayout {
             .unwrap();
     }
 
-    /// Paints the backgrounds of the text runs without the glyphs, so that callers can paint
-    /// content, such as highlights, between the backgrounds and the text. Follow it with
-    /// [`Self::paint_foreground`] to paint the glyphs.
+    /// 绘制文本段的背景而不绘制字形，以便调用方可以在背景与文本之间绘制内容（例如高亮）。随后调用 [`Self::paint_foreground`] 来绘制字形。
     pub fn paint_background(&self, window: &mut Window, cx: &mut App) -> anyhow::Result<()> {
         self.paint_lines(TextPaintPass::Background, window, cx)
     }
 
-    /// Paints the glyphs and decorations of the text without the run backgrounds.
+    /// 绘制文本的字形和装饰，而不绘制文本段背景。
     pub fn paint_foreground(&self, window: &mut Window, cx: &mut App) -> anyhow::Result<()> {
         self.paint_lines(TextPaintPass::Foreground, window, cx)
     }
@@ -927,7 +896,7 @@ impl TextLayout {
         Ok(())
     }
 
-    /// Get the byte index into the input of the pixel position.
+    /// 获取像素位置在输入中的字节索引。
     pub fn index_for_position(&self, position: Point<Pixels>) -> Result<usize, usize> {
         let element_state = self.0.borrow();
         let element_state = element_state
@@ -961,7 +930,7 @@ impl TextLayout {
         Err(line_start_ix.saturating_sub(1))
     }
 
-    /// Get the pixel position for the given byte index.
+    /// 获取给定字节索引对应的像素位置。
     pub fn position_for_index(&self, index: usize) -> Option<Point<Pixels>> {
         let element_state = self.0.borrow();
         let element_state = element_state
@@ -992,7 +961,7 @@ impl TextLayout {
         None
     }
 
-    /// Retrieve the layout for the line containing the given byte index.
+    /// 检索包含给定字节索引的行的布局。
     pub fn line_layout_for_index(&self, index: usize) -> Option<Arc<WrappedLineLayout>> {
         let element_state = self.0.borrow();
         let element_state = element_state
@@ -1015,7 +984,7 @@ impl TextLayout {
         None
     }
 
-    /// Retrieve all line layouts in source order.
+    /// 按源代码顺序检索所有行布局。
     pub fn line_layouts(&self) -> SmallVec<[Arc<WrappedLineLayout>; 1]> {
         self.0
             .borrow()
@@ -1027,22 +996,22 @@ impl TextLayout {
             .collect()
     }
 
-    /// The bounds of this layout.
+    /// 此布局的边界。
     pub fn bounds(&self) -> Bounds<Pixels> {
         self.0.borrow().as_ref().unwrap().bounds.unwrap()
     }
 
-    /// The line height for this layout.
+    /// 此布局的行高。
     pub fn line_height(&self) -> Pixels {
         self.0.borrow().as_ref().unwrap().line_height
     }
 
-    /// The UTF-8 length of the underlying text.
+    /// 底层文本的 UTF-8 长度。
     pub fn len(&self) -> usize {
         self.0.borrow().as_ref().unwrap().len
     }
 
-    /// The text for this layout.
+    /// 此布局的文本。
     pub fn text(&self) -> String {
         self.0
             .borrow()
@@ -1054,7 +1023,7 @@ impl TextLayout {
             .join("\n")
     }
 
-    /// The text for this layout (with soft-wraps as newlines)
+    /// 此布局的文本（软换行以换行符表示）。
     pub fn wrapped_text(&self) -> String {
         let mut accumulator = String::new();
 
@@ -1078,7 +1047,7 @@ impl TextLayout {
     }
 }
 
-/// A text element that can be interacted with.
+/// 可与之交互的文本元素。
 pub struct InteractiveText {
     element_id: ElementId,
     text: StyledText,
@@ -1104,9 +1073,9 @@ pub struct InteractiveTextState {
     long_press_tooltip_active: Rc<Cell<bool>>,
 }
 
-/// InteractiveTest is a wrapper around StyledText that adds mouse interactions.
+/// InteractiveText 是 StyledText 的包装器，增加了鼠标交互。
 impl InteractiveText {
-    /// Creates a new InteractiveText from the given text.
+    /// 根据给定文本创建新的 InteractiveText。
     pub fn new(id: impl Into<ElementId>, text: StyledText) -> Self {
         Self {
             element_id: id.into(),
@@ -1119,8 +1088,7 @@ impl InteractiveText {
         }
     }
 
-    /// on_click is called when the user clicks on one of the given ranges, passing the index of
-    /// the clicked range.
+    /// 当用户点击给定范围之一时调用 on_click，并传入被点击范围的索引。
     pub fn on_click(
         mut self,
         ranges: Vec<Range<usize>>,
@@ -1138,8 +1106,7 @@ impl InteractiveText {
         self
     }
 
-    /// on_hover is called when the mouse moves over a character within the text, passing the
-    /// index of the hovered character, or None if the mouse leaves the text.
+    /// 当鼠标移动到文本中的某个字符上时调用 on_hover，并传入悬停字符的索引；如果鼠标离开文本，则传入 None。
     pub fn on_hover(
         mut self,
         listener: impl Fn(Option<usize>, MouseMoveEvent, &mut Window, &mut App) + 'static,
@@ -1148,7 +1115,7 @@ impl InteractiveText {
         self
     }
 
-    /// tooltip lets you specify a tooltip for a given character index in the string.
+    /// tooltip 允许你为字符串中的给定字符索引指定工具提示。
     pub fn tooltip(
         mut self,
         builder: impl Fn(usize, &mut Window, &mut App) -> Option<AnyView> + 'static,

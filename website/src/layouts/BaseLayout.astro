@@ -1,5 +1,6 @@
 ---
 import "@/styles/globals.css";
+import { stripBase, withBase } from "@/lib/site.mjs";
 
 interface Props {
   title?: string;
@@ -11,8 +12,11 @@ const {
   description = "A fast, hybrid immediate and retained mode, GPU-accelerated UI framework for Rust from the creators of Zed and Delta.",
 } = Astro.props;
 
-const pageUrl = new URL(Astro.url.pathname, Astro.site);
-const socialImage = new URL("/og.png", pageUrl).href;
+const pageUrl = new URL(
+  withBase(stripBase(Astro.url.pathname)),
+  Astro.site,
+);
+const socialImage = new URL(withBase("/og.png"), Astro.site).href;
 const socialImageAlt =
   "GPUI: Fast, lightweight apps in Rust, rendered on the GPU";
 ---
@@ -33,7 +37,11 @@ const socialImageAlt =
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href={withBase("/favicon.svg?v=3")}
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />

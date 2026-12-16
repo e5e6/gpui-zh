@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"derive":["Action"],"enum":["ActionBuildError"],"fn":["generate_list_of_all_registered_actions"],"mod":["no_action"],"trait":["Action"]};

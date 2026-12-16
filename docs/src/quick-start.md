@@ -1,41 +1,36 @@
 ---
-title: Quick Start
-description: Open a GPUI window and turn it into an interactive counter.
+title: 快速开始
+description: 打开 GPUI 窗口，并将其变成一个可交互的计数器。
 ---
 
-# Quick Start
+# 快速开始
 
-Open a window that says “Hello, World!”, then replace the greeting with a counter
-you can change by clicking buttons.
+打开一个显示 “Hello, World!” 的窗口，然后将问候语替换为一个可以通过点击按钮改变数值的计数器。
 
-## 1. Create a project {#create-a-project}
+## 1. 创建项目 {#create-a-project}
 
-Install the [system dependencies for your OS](./installation.md#system-dependencies),
-then create a Rust project:
+安装[操作系统对应的系统依赖](./installation.md#system-dependencies)，然后创建一个 Rust 项目：
 
 ```sh
 cargo new my-app
 cd my-app
 ```
 
-## 2. Add GPUI {#add-gpui}
+## 2. 添加 GPUI {#add-gpui}
 
-### From crates.io {#from-crates-io}
+### 从 crates.io 安装 {#from-crates-io}
 
-Add both crates to `my-app`:
+将两个 crate 都添加到 `my-app`：
 
 ```sh
 cargo add gpui gpui_platform --features gpui_platform/font-kit,gpui_platform/wayland,gpui_platform/x11
 ```
 
-`gpui` provides the UI types. `gpui_platform` connects them to your OS.
-`font-kit` renders text on macOS; `wayland` and `x11` let the app open windows
-on Linux. You can leave all three features enabled on Windows.
+`gpui` 提供 UI 类型。`gpui_platform` 将它们连接到你的操作系统。`font-kit` 在 macOS 上渲染文本；`wayland` 和 `x11` 让应用能在 Linux 上打开窗口。在 Windows 上可以保持这三个特性全部启用。
 
-### From a source checkout {#from-source}
+### 从源码检出 {#from-source}
 
-To use a local copy of GPUI instead, place the `gpui` checkout alongside
-`my-app` and use path dependencies in `my-app/Cargo.toml`:
+若要改用本地 GPUI 副本，将 `gpui` 检出目录放在 `my-app` 旁边，并在 `my-app/Cargo.toml` 中使用路径依赖：
 
 ```toml
 [dependencies]
@@ -43,9 +38,9 @@ gpui = { path = "../gpui/crates/gpui" }
 gpui_platform = { path = "../gpui/crates/gpui_platform", features = ["font-kit", "wayland", "x11"] }
 ```
 
-## 3. Write `main.rs` {#write-main}
+## 3. 编写 `main.rs` {#write-main}
 
-Replace `src/main.rs` with this program:
+用以下程序替换 `src/main.rs`：
 
 ```rust
 use gpui::{
@@ -96,34 +91,27 @@ fn main() {
 }
 ```
 
-- `application()` creates a GPUI application for your platform. `run` starts
-  the event loop and gives your startup closure an `App` context.
-- `open_window` starts opening the window and returns a task. Its callback uses
-  `cx.new` to create the `HelloWorld` entity that serves as the root view.
-  `detach_and_log_err` lets the task finish on its own and logs an error if the
-  window can't open.
-- `Render` describes what a view displays. Here, `div()` starts an element that
-  fills the window and centers a styled text child.
+- `application()` 为你的平台创建一个 GPUI 应用。`run` 启动事件循环，并将 `App` 上下文传给启动闭包。
+- `open_window` 开始打开窗口并返回一个任务。其回调使用 `cx.new` 创建作为根视图的 `HelloWorld` 实体。`detach_and_log_err` 让任务自行完成，并在窗口无法打开时记录错误。
+- `Render` 描述视图显示的内容。这里 `div()` 创建一个填满窗口的元素，并将一个带样式的文本子元素居中。
 
-This program adapts GPUI's
+此程序改编自 GPUI 的
 [`hello_world.rs`](https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/hello_world.rs)
-example for a standalone desktop app.
+示例，使其成为独立的桌面应用。
 
-## 4. Run it {#run-it}
+## 4. 运行 {#run-it}
 
 ```sh
 cargo run
 ```
 
-A window opens with “Hello, World!” centered on a gray background. Close the
-window to stop the app. If it doesn't open, see
-[Troubleshooting](./troubleshooting.md).
+窗口中会用灰色背景居中显示 “Hello, World!”。关闭窗口即可停止应用。如果窗口没有打开，请参阅[故障排查](./troubleshooting.md)。
 
-![The example window shows “Hello, World!” centered on a gray background.](./assets/quick-start.png)
+![示例窗口在灰色背景上居中显示 “Hello, World!”。](./assets/quick-start.png)
 
-## 5. Make it interactive {#make-it-interactive}
+## 5. 让它可交互 {#make-it-interactive}
 
-Replace all of `src/main.rs` with this program and run `cargo run` again:
+用以下程序替换整个 `src/main.rs`，然后再次运行 `cargo run`：
 
 ```rust
 use gpui::{
@@ -211,14 +199,10 @@ fn main() {
 }
 ```
 
-Click **+** to change the count from `0` to `1`, then click **−** to return it
-to `0`.
+点击 **+** 将计数从 `0` 变为 `1`，然后点击 **−** 使其回到 `0`。
 
-The value persists between renders because `count` belongs to the `Counter`
-entity. Each button has an ID so it can handle clicks. `cx.listener` gives the
-handler access to the counter so it can change `count` and call `cx.notify()` to
-redraw the view.
+`count` 属于 `Counter` 实体，因此在各次渲染之间会保留。每个按钮都有 ID，因此可以处理点击。`cx.listener` 让处理程序能够访问计数器，从而修改 `count` 并调用 `cx.notify()` 重绘视图。
 
-This program adapts the click counter from
+此程序改编自
 [`testing.rs`](https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/testing.rs)
-without its keyboard shortcuts, asynchronous loading, or test setup.
+中的点击计数器，去掉了其键盘快捷键、异步加载和测试设置。

@@ -1,6 +1,4 @@
-//! A container query element, in the spirit of CSS container queries.
-//! The element's own size is determined solely by its style and the space
-//! offered by its parent.
+//! 受 CSS 容器查询启发的容器查询元素。元素自身的大小仅由其样式和父元素提供的空间决定。
 
 use refineable::Refineable as _;
 
@@ -10,15 +8,11 @@ use crate::{
     Window, relative,
 };
 
-/// Construct a container query element with the given render callback.
-/// The callback receives the size the element was assigned during layout and
-/// returns the contents to display within it.
+/// 使用给定的渲染回调构造容器查询元素。回调接收元素在布局期间被分配的大小，并返回要在其中显示的内容。
 ///
-/// By default the element fills its parent (equivalent to `.size_full()`);
-/// use the [`Styled`] methods to size it differently. Because the contents
-/// don't exist until after layout, they cannot influence the element's size.
+/// 默认情况下，元素会填满其父元素（等同于 `.size_full()`）；可使用 [`Styled`] 方法将其设置为其他大小。由于内容在布局完成后才存在，因此它们无法影响元素的大小。
 ///
-/// # Example
+/// # 示例
 ///
 /// ```
 /// # use gpui::{container_query, div, px, IntoElement, ParentElement};
@@ -48,7 +42,7 @@ where
     }
 }
 
-/// A container query element, created with [`container_query`].
+/// 容器查询元素，由 [`container_query`] 创建。
 pub struct ContainerQuery {
     render: Option<Box<dyn FnOnce(Size<Pixels>, &mut Window, &mut App) -> AnyElement>>,
     style: StyleRefinement,

@@ -1,122 +1,75 @@
 ---
-title: Accessibility
-description: Make GPUI controls usable with screen readers and other tools.
+title: 无障碍
+description: 让 GPUI 控件可用于屏幕阅读器和其他工具。
 ---
 
-# Accessibility
+# 无障碍
 
-Make your controls usable with screen readers and other assistive tools. Give
-each control a role, a name, and any state and actions the tool needs. GPUI
-exposes this information to the operating system through [AccessKit].
+让你的控件可用于屏幕阅读器和其他辅助工具。为每个控件提供角色、名称，以及工具所需的状态和动作。GPUI 通过 [AccessKit] 将这些信息暴露给操作系统。
 
-These APIs cover programmatic accessibility. Also provide readable contrast,
-adjustable text size, reduced motion, and keyboard navigation.
+这些 API 涵盖以编程方式提供的无障碍信息。同时也要提供可读的对比度、可调整的字号、减少动态效果和键盘导航。
 
-Try the [accessibility example][a11y-example] from the repository root:
+从仓库根目录运行[无障碍示例][a11y-example]：
 
 ```sh
 cargo run --manifest-path crates/gpui/Cargo.toml --example a11y
 ```
 
-Use Tab and Shift-Tab to move between controls. With a screen reader, find
-the counter, change its value, and activate **Reset counter**.
+使用 Tab 和 Shift-Tab 在控件之间移动。在屏幕阅读器中找到计数器，更改其值，并激活 **Reset counter**。
 
-## Describe your interface {#describe-your-interface}
+## 描述界面 {#describe-your-interface}
 
-Use the accessibility tree to describe your controls independently of how you
-draw them. A screen reader can announce a focused button, and voice control
-can ask the same button to activate.
+使用无障碍树来描述控件，而不依赖绘制方式。屏幕阅读器可以读出获得焦点的按钮，语音控制也可以请求激活同一个按钮。
 
-### Give elements stable IDs {#give-elements-stable-ids}
+### 为元素提供稳定 ID {#give-elements-stable-ids}
 
-Set a local [`ElementId`] with a call such as `.id("reset")`. GPUI combines
-that ID with its ancestors' IDs to make a [`GlobalElementId`]. In the
-example, the reset button and spin button have the same `"root"` ancestor.
-Wrappers without IDs don't contribute to the path.
+通过 `.id("reset")` 等调用设置局部 [`ElementId`]。GPUI 会将它与祖先的 ID 组合成 [`GlobalElementId`]。在示例中，重置按钮和数字调节按钮拥有相同的 `"root"` 祖先。没有 ID 的包装器不会加入路径。
 
-Keep each global ID unique within a frame and stable across frames for the
-same control. If you change an ID when the label or value changes, assistive
-technology sees a removal and an addition instead of an update. In reorderable
-lists, use IDs from the items' data rather than their positions.
+同一帧内每个全局 ID 必须唯一，并且对于同一个控件跨帧保持稳定。如果你在标签或值变化时更改 ID，辅助技术会看到一次移除和一次添加，而不是更新。在可重排列表中，请使用条目数据中的 ID，而不是条目位置。
 
-### Set roles, names, and state {#set-roles-names-and-state}
+### 设置角色、名称和状态 {#set-roles-names-and-state}
 
-For a `div` that represents a control, call `.id()` and set its role with
-`.role()`. Giving a `div` an ID doesn't by itself expose it in the
-accessibility tree. Use `Role::Button` for a button or `Role::Switch` for a
-switch, for example.
+对于表示控件的 `div`，调用 `.id()` 并通过 `.role()` 设置角色。仅给 `div` 提供 ID 不会使它出现在无障碍树中。例如，按钮使用 `Role::Button`，开关使用 `Role::Switch`。
 
-Use `.aria_label()` to give a control an accessible name. The example uses
-“Reset counter” for the button whose visible label is “Reset.”
+使用 `.aria_label()` 为控件提供无障碍名称。示例为可见标签是 “Reset” 的按钮使用 “Reset counter” 作为名称。
 
 ```rust
 {{#include ../../../crates/gpui/examples/a11y.rs:139:154}}
 ```
 
-Keep the name stable where possible and expose changing state separately.
-For example, the switch has the name “Enable feature” and exposes its state
-with `.aria_toggled()`. The spin button uses `.aria_numeric_value()` and
-`.aria_min_numeric_value()` to expose its current value and its lower limit.
+尽量保持名称稳定，并单独暴露变化的状态。例如，开关的名称是 “Enable feature”，并通过 `.aria_toggled()` 暴露其状态。数字调节按钮使用 `.aria_numeric_value()` 和 `.aria_min_numeric_value()` 暴露当前值和下限。
 
-### Give repeated text unique IDs {#give-repeated-text-unique-ids}
+### 为重复文本提供唯一 ID {#give-repeated-text-unique-ids}
 
-When you call `text!` in a loop, pass an explicit ID with
-`text!(id = item_id, label)` or give each text element a parent with a stable
-item ID. The macro builds a `Text` element whose default ID comes from the call
-site, not the text. Items from the same call site collide when they share the
-same ancestor IDs. In the example's fixed task list, `.id(("task", i))` on each
-parent keeps the repeated `text!` calls distinct.
+当你在循环中调用 `text!` 时，通过 `text!(id = item_id, label)` 传入显式 ID，或为每个文本元素提供一个带稳定条目 ID 的父元素。该宏构建的 `Text` 元素的默认 ID 来自调用位置，而不是文本内容。来自同一调用位置的条目如果共享相同的祖先 ID，就会发生冲突。在示例的固定任务列表中，为每个父元素设置 `.id(("task", i))` 可以让重复的 `text!` 调用保持区分。
 
-If a parent control already provides the accessible name, use
-`Text::new_inaccessible` to draw the label without adding a separate text
-entry to the tree.
+如果父控件已经提供了无障碍名称，可以使用 `Text::new_inaccessible` 绘制标签，而不用向树中添加单独的文本条目。
 
-## Handle actions from assistive technology {#handle-accessible-actions}
+## 处理来自辅助技术的动作 {#handle-accessible-actions}
 
-Assistive technology sends an `AccessibleAction` to a specific element. This
-isn't the same as a GPUI [`Action`][gpui-action] dispatched through a key
-binding.
+辅助技术会向特定元素发送 `AccessibleAction`。这与通过按键绑定分发的 GPUI [`Action`][gpui-action] 不同。
 
-Use [`.on_click()`][click] for an exposed control that responds to pointer
-and accessible clicks. For other actions, register `.on_a11y_action()` handlers.
-The example's spin button registers `AccessibleAction::Increment` and
-`AccessibleAction::Decrement`. Increment adds one, just as a pointer click
-does. Decrement subtracts one without letting the count go below zero.
+对于需要响应指针点击和无障碍点击的控件，使用 [`.on_click()`][click]。对于其他动作，注册 `.on_a11y_action()` 处理程序。示例中的数字调节按钮注册了 `AccessibleAction::Increment` 和 `AccessibleAction::Decrement`。Increment 与指针点击一样加一。Decrement 减一，但不会让计数低于零。
 
 ```rust
 {{#include ../../../crates/gpui/examples/a11y.rs:106:129}}
 ```
 
-Call `cx.notify()` when the view changes so the next frame reports the new
-value.
+在视图发生变化时调用 `cx.notify()`，以便下一帧报告新值。
 
-A role doesn't add keyboard behavior or manage focus for you. Make interactive
-controls reachable by keyboard, provide visible focus, and make sure keyboard
-and assistive input perform the same operation as pointer input. The example
-uses `.tab_stop(true)` on its controls and handles Tab and Shift-Tab at the
-root to move focus.
+角色不会自动添加键盘行为或管理焦点。让交互控件可以通过键盘到达，提供可见的焦点，并确保键盘输入和辅助输入执行与指针输入相同的操作。示例在控件上使用 `.tab_stop(true)`，并在根节点处理 Tab 和 Shift-Tab 来移动焦点。
 
-## Expose synthetic children {#synthetic-children}
+## 暴露合成子节点 {#synthetic-children}
 
-Implement `Element::a11y_synthetic_children` when one custom `Element` needs
-to expose several accessibility nodes. For example, expose a text input's
-text runs as children so assistive tools can describe the text and its selection.
+当一个自定义 `Element` 需要暴露多个无障碍节点时，实现 `Element::a11y_synthetic_children`。例如，将文本输入的文本片段作为子节点暴露，让辅助工具能够描述文本及其选区。
 
-Add these nodes after prepaint, when layout information is available. Use
-`A11ySubtreeBuilder` to assign stable synthetic IDs, add children, and set
-properties on their parent, such as text selection.
+在预绘制之后添加这些节点，此时布局信息已经可用。使用 `A11ySubtreeBuilder` 分配稳定的合成 ID、添加子节点，并在其父节点上设置属性，例如文本选区。
 
-## Platform support {#platform-support}
+## 平台支持 {#platform-support}
 
-GPUI provides AccessKit adapters for macOS native accessibility, Windows UI
-Automation, and Linux AT-SPI. The Linux adapter is wired into both the Wayland
-and X11 backends. Which roles, states, and actions a user can access depends on
-the platform and the assistive tool.
+GPUI 为 macOS 原生无障碍、Windows UI Automation 和 Linux AT-SPI 提供 AccessKit 适配器。Linux 适配器同时接入了 Wayland 和 X11 后端。用户可以访问哪些角色、状态和动作取决于平台和辅助工具。
 
-Test on each desktop platform you ship to. Use a screen reader such as
-VoiceOver, Narrator, or Orca to navigate to your controls. Check that the reader
-announces their names and states, that you can activate them, and that focus
-stays predictable when the UI changes.
+在发布到的每个桌面平台上进行测试。使用 VoiceOver、Narrator 或 Orca 等屏幕阅读器导航到控件。检查阅读器是否读出控件名称和状态、控件是否可以激活，以及 UI 变化时焦点是否保持可预测。
 
 [AccessKit]: https://accesskit.dev/
 [a11y-example]: https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/a11y.rs

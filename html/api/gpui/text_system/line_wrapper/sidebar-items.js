@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["IndentAdjustment","LineFragment","TruncateFrom"],"struct":["Boundary","LineWrapper"]};

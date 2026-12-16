@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="`#[gpui::bench]` annotates a Criterion benchmark that runs with GPUI support."><title>bench in gpui_macros - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="gpui_macros" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc attr"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">bench</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../gpui_macros/index.html">gpui_<wbr>macros</a><span class="version">0.3.0</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">gpui_macros</a></div><h1>Attribute Macro <span class="attr">bench</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/gpui_macros/gpui_macros.rs.html#225-227">Source</a> </span></div><pre class="rust item-decl"><code>#[bench]</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p><code>#[gpui::bench]</code> annotates a Criterion benchmark that runs with GPUI support.</p>
+<p>Use <code>#[gpui::bench(inputs = some_iterable())]</code> on benchmarks that take an
+additional input argument; the generated benchmark uses Criterion’s
+<code>bench_with_input</code>. <code>group</code>, <code>input_name</code>, and <code>sample_size</code> can customize
+the generated input benchmark group.</p>
+<p>A benchmark that takes a <code>StdRng</code> parameter (by value, in any position) is run
+once per seed, with the RNG seeded from it. Seeds are chosen exactly as for
+<code>#[gpui::test]</code>: <code>seed = N</code>, <code>seeds(...)</code>, and <code>iterations = N</code> take the same
+meaning, and the <code>SEED</code> and <code>ITERATIONS</code> environment variables override them the
+same way, so one <code>SEED</code> reproduces a test or a benchmark. Each seed is its own
+Criterion benchmark, named <code>&lt;input&gt;/seed-&lt;seed&gt;</code> (or <code>&lt;function&gt;/seed-&lt;seed&gt;</code>
+without inputs), and the RNG is rebuilt for every Criterion routine call so all
+samples measure the same seed. The generated code seeds it through gpui’s own
+<code>rand</code>, so the crate needs <code>rand</code> only to name <code>StdRng</code> in the signature.</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#[gpui::bench(inputs = families(), iterations = <span class="number">6</span>)]
+</span><span class="kw">fn </span>full_refresh(family: <span class="kw-2">&amp;</span>Family, <span class="kw-2">mut </span>rng: StdRng, cx: <span class="kw-2">&amp;mut </span>BenchAppContext) {
+    <span class="kw">let </span>tree = family.sample(<span class="kw-2">&amp;mut </span>rng);
+    <span class="comment">// ...
+</span>}</code></pre></div>
+<p>The benchmark crate must enable gpui’s <code>bench-support</code> feature and depend on
+<code>gpui_platform</code> with its <code>bench-support</code> feature, which supplies the headless
+renderer and text system. <code>gpui_platform</code> depends on <code>gpui</code>, so <code>gpui</code> cannot
+re-export it and the generated code names <code>gpui_platform</code> directly. Criterion
+is reached through gpui, so the crate needs its own <code>criterion</code> dependency only
+to name Criterion types itself, such as in a <code>bench_group!</code> <code>config</code>.</p>
+</div></details></section></div></main></body></html>

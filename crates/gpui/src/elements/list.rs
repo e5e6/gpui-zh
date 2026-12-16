@@ -1,11 +1,6 @@
-//! A list element that can be used to render a large number of differently sized elements
-//! efficiently. Clients of this API need to ensure that elements outside of the scrolled
-//! area do not change their height for this element to function correctly. If your elements
-//! do change height, notify the list element via [`ListState::splice`] or [`ListState::reset`].
-//! In order to minimize re-renders, this element's state is stored intrusively
-//! on your own views, so that your code can coordinate directly with the list element's cached state.
+//! 一种列表元素，可用于高效渲染大量大小不一的元素。此 API 的使用者需要确保滚动区域之外的元素不会改变高度，这样此元素才能正常工作。如果你的元素确实会改变高度，请通过 [`ListState::splice`] 或 [`ListState::reset`] 通知列表元素。为了尽量减少重新渲染，此元素的状态会侵入式地存储在你自己的视图上，以便你的代码可以直接与列表元素的缓存状态协调。
 //!
-//! If all of your elements are the same height, see [`crate::UniformList`] for a simpler API
+//! 如果你的所有元素高度都相同，请参阅 [`crate::UniformList`] 以使用更简单的 API。
 
 use crate::{
     Along as _, AnyElement, App, AvailableSpace, Axis, Bounds, ContentMask, DispatchPhase, Edges,
@@ -19,7 +14,7 @@ use sum_tree::{Bias, SumTree};
 
 type RenderItemFn = dyn FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static;
 
-/// Construct a new list element
+/// 构造新的列表元素。
 pub fn list(
     state: ListState,
     render_item: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static,
@@ -32,7 +27,7 @@ pub fn list(
     }
 }
 
-/// A list element
+/// 列表元素。
 pub struct List {
     state: ListState,
     render_item: Box<RenderItemFn>,
@@ -41,14 +36,14 @@ pub struct List {
 }
 
 impl List {
-    /// Set the sizing behavior for the list.
+    /// 设置列表的尺寸计算行为。
     pub fn with_sizing_behavior(mut self, behavior: ListSizingBehavior) -> Self {
         self.sizing_behavior = behavior;
         self
     }
 }
 
-/// The list state that views must hold on behalf of the list element.
+/// 视图必须代表列表元素持有的列表状态。
 #[derive(Clone)]
 pub struct ListState(Rc<RefCell<StateInner>>);
 
@@ -92,13 +87,13 @@ enum ScrollAnchorMode {
     Proportional,
 }
 
-/// Controls whether the list automatically follows new content at the end.
+/// 控制列表是否自动跟随末尾的新内容。
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum FollowMode {
-    /// Normal scrolling — no automatic following.
+    /// 正常滚动——不自动跟随。
     #[default]
     Normal,
-    /// The list should auto-scroll along with the tail, when scrolled to bottom.
+    /// 当滚动到底部时，列表应随末尾内容自动滚动。
     Tail,
 }
 
@@ -143,47 +138,46 @@ impl FollowState {
     }
 }
 
-/// Whether the list is scrolling from top to bottom or bottom to top.
+/// 列表是从上到下滚动还是从下到上滚动。
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ListAlignment {
-    /// The list is scrolling from top to bottom, like most lists.
+    /// 列表从上到下滚动，就像大多数列表一样。
     Top,
-    /// The list is scrolling from bottom to top, like a chat log.
+    /// 列表从下到上滚动，就像聊天记录一样。
     Bottom,
 }
 
-/// A scroll event that has been converted to be in terms of the list's items.
+/// 已转换为以列表项为单位的滚动事件。
 pub struct ListScrollEvent {
-    /// The range of items currently visible in the list, after applying the scroll event.
+    /// 应用滚动事件后，列表中当前可见的项范围。
     pub visible_range: Range<usize>,
 
-    /// The number of items that are currently visible in the list, after applying the scroll event.
+    /// 应用滚动事件后，列表中当前可见的项数。
     pub count: usize,
 
-    /// Whether the list has been scrolled.
+    /// 列表是否已滚动。
     pub is_scrolled: bool,
 
-    /// Whether the list is currently in follow-tail mode (auto-scrolling to end).
+    /// 列表当前是否处于跟随末尾模式（自动滚动到末尾）。
     pub is_following_tail: bool,
 }
 
-/// The sizing behavior to apply during layout.
+/// 布局期间应用的尺寸计算行为。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ListSizingBehavior {
-    /// The list should calculate its size based on the size of its items.
+    /// 列表应根据其项的大小计算自身大小。
     Infer,
-    /// The list should not calculate a fixed size.
+    /// 列表不应计算固定大小。
     #[default]
     Auto,
 }
 
-/// The measuring behavior to apply during layout.
+/// 布局期间应用的测量行为。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ListMeasuringBehavior {
-    /// Measure all items in the list.
-    /// Note: This can be expensive for the first frame in a large list.
+    /// 测量列表中的所有项。注意：对于大列表，第一帧的开销可能很大。
     Measure(bool),
-    /// Only measure visible items
+    /// 仅测量可见项。
     #[default]
     Visible,
 }
@@ -197,13 +191,13 @@ impl ListMeasuringBehavior {
     }
 }
 
-/// The horizontal sizing behavior to apply during layout.
+/// 布局期间应用的水平尺寸计算行为。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ListHorizontalSizingBehavior {
-    /// List items' width can never exceed the width of the list.
+    /// 列表项的宽度永远不会超过列表的宽度。
     #[default]
     FitList,
-    /// List items' width may go over the width of the list, if any item is wider.
+    /// 如果任何项更宽，则列表项的宽度可以超过列表的宽度。
     Unconstrained,
 }
 
@@ -219,7 +213,7 @@ struct ItemLayout {
     size: Size<Pixels>,
 }
 
-/// Frame state used by the [List] element after layout.
+/// 布局后 [List] 元素使用的帧状态。
 pub struct ListPrepaintState {
     hitbox: Hitbox,
     layout: LayoutItemsResponse,
@@ -301,12 +295,9 @@ struct Count(usize);
 struct Height(Pixels);
 
 impl ListState {
-    /// Construct a new list state, for storage on a view.
+    /// 构造一个新的列表状态，用于存储在视图上。
     ///
-    /// The overdraw parameter controls how much extra space is rendered
-    /// above and below the visible area. Elements within this area will
-    /// be measured even though they are not visible. This can help ensure
-    /// that the list doesn't flicker or pop in when scrolling.
+    /// `overdraw` 参数控制可见区域上方和下方渲染的额外空间量。此区域内的元素即使不可见也会被测量。这有助于确保列表在滚动时不会闪烁或突然出现。
     pub fn new(item_count: usize, alignment: ListAlignment, overdraw: Pixels) -> Self {
         Self(Rc::new(RefCell::new(StateInner {
             last_layout_bounds: None,
@@ -334,20 +325,17 @@ impl ListState {
         )
     }
 
-    /// Set the list to measure all items in the list in the first layout phase.
+    /// 设置列表在第一个布局阶段测量列表中的所有项。
     ///
-    /// This is useful for ensuring that the scrollbar size is correct instead of based on only rendered elements.
+    /// 这对于确保滚动条大小正确很有用，而不是仅基于已渲染的元素。
     pub fn measure_all(self) -> Self {
         self.0.borrow_mut().measuring_behavior = ListMeasuringBehavior::Measure(false);
         self
     }
 
-    /// Pre-populate every unmeasured item with a uniform height hint so the scrollbar thumb
-    /// is correctly sized from the first frame, without measuring all items up front.
+    /// 为每个未测量的项预填统一的高度提示，使滚动条滑块从第一帧起就具有正确大小，而无需预先测量所有项。
     ///
-    /// As items are actually rendered their real heights replace the hint, so the scrollbar
-    /// converges to the exact size over time. This is a cheaper alternative to [`Self::measure_all`]
-    /// for lists where items have roughly uniform heights (e.g. table rows).
+    /// 当项实际渲染时，其真实高度会替换该提示，因此滚动条会逐渐收敛到精确大小。对于项高度大致统一的列表（例如表格行），这是比 [`Self::measure_all`] 更便宜的替代方案。
     pub fn with_uniform_item_height(self, height: Pixels) -> Self {
         {
             let mut state = self.0.borrow_mut();
@@ -363,16 +351,14 @@ impl ListState {
         self
     }
 
-    /// Reset this instantiation of the list state.
+    /// 重置此列表状态实例。
     ///
-    /// Note that this will cause scroll events to be dropped until the next paint.
+    /// 注意，这会导致在下次绘制之前丢弃滚动事件。
     pub fn reset(&self, element_count: usize) {
         self.reset_with_size_hint(element_count, None);
     }
 
-    /// Reset the list to `element_count` items, pre-populating every item with a
-    /// uniform height hint so the scrollbar thumb is correctly sized from the first
-    /// frame even for off-screen items.
+    /// 将列表重置为 `element_count` 个项，并为每一项预填统一的高度提示，即使对于屏幕外的项，滚动条滑块也能从第一帧起具有正确大小。
     pub fn reset_with_uniform_height(&self, element_count: usize, height: Pixels) {
         self.reset_with_size_hint(element_count, Some(size(px(0.), height)));
     }
@@ -386,22 +372,17 @@ impl ListState {
         state.items = Self::unmeasured_items(count, size_hint);
     }
 
-    /// Remeasure all items while preserving proportional scroll position.
+    /// 在保留按比例滚动位置的同时重新测量所有项。
     ///
-    /// Use this when item heights may have changed (e.g., font size changes)
-    /// but the number and identity of items remains the same.
+    /// 当项的高度可能已改变（例如字体大小变化），但项的数量和身份保持不变时，请使用此方法。
     pub fn remeasure(&self) {
         let count = self.item_count();
         self.remeasure_items_with_scroll_anchor(0..count, ScrollAnchorMode::Proportional);
     }
 
-    /// Mark items in `range` as needing remeasurement while preserving
-    /// the current scroll position. Unlike [`Self::splice`], this does
-    /// not change the number of items or blow away `logical_scroll_top`.
+    /// 将 `range` 中的项标记为需要重新测量，同时保留当前滚动位置。与 [`Self::splice`] 不同，这不会改变项的数量，也不会清除 `logical_scroll_top`。
     ///
-    /// Use this when an item's content has changed and its rendered
-    /// height may be different (e.g., streaming text, tool results
-    /// loading), but the item itself still exists at the same index.
+    /// 当项的内容已改变、其渲染高度可能不同（例如流式文本、工具结果加载中），但该项本身仍存在于相同索引处时，请使用此方法。
     pub fn remeasure_items(&self, range: Range<usize>) {
         self.remeasure_items_with_scroll_anchor(range, ScrollAnchorMode::Absolute);
     }
@@ -456,13 +437,12 @@ impl ListState {
         state.measuring_behavior.reset();
     }
 
-    /// The number of items in this list.
+    /// 此列表中的项数。
     pub fn item_count(&self) -> usize {
         self.0.borrow().items.summary().count
     }
 
-    /// Whether the list is scrolled to the end, or `None` if the list is
-    /// not scrollable or the total content height is not yet known.
+    /// 列表是否已滚动到末尾；如果列表不可滚动或总内容高度尚不可知，则返回 `None`。
     pub fn is_scrolled_to_end(&self) -> Option<bool> {
         let state = self.0.borrow();
         let bounds = state.last_layout_bounds?;
@@ -480,16 +460,12 @@ impl ListState {
         Some(scroll_top >= scroll_max)
     }
 
-    /// Inform the list state that the items in `old_range` have been replaced
-    /// by `count` new items that must be recalculated.
+    /// 通知列表状态：`old_range` 中的项已被 `count` 个需要重新计算的新项替换。
     pub fn splice(&self, old_range: Range<usize>, count: usize) {
         self.splice_focusable(old_range, (0..count).map(|_| None))
     }
 
-    /// Register with the list state that the items in `old_range` have been replaced
-    /// by new items. As opposed to [`Self::splice`], this method allows an iterator of optional focus handles
-    /// to be supplied to properly integrate with items in the list that can be focused. If a focused item
-    /// is scrolled out of view, the list will continue to render it to allow keyboard interaction.
+    /// 向列表状态注册：`old_range` 中的项已被新项替换。与 [`Self::splice`] 不同，此方法允许提供可选 `FocusHandle` 的迭代器，以便与列表中可聚焦的项正确集成。如果某个已获得焦点的项被滚动出视图，列表会继续渲染它，以允许键盘交互。
     pub fn splice_focusable(
         &self,
         old_range: Range<usize>,
@@ -524,7 +500,7 @@ impl ListState {
         }
     }
 
-    /// Set a handler that will be called when the list is scrolled.
+    /// 设置一个在列表滚动时被调用的处理程序。
     pub fn set_scroll_handler(
         &self,
         handler: impl FnMut(&ListScrollEvent, &mut Window, &mut App) + 'static,
@@ -532,12 +508,12 @@ impl ListState {
         self.0.borrow_mut().scroll_handler = Some(Box::new(handler))
     }
 
-    /// Get the current scroll offset, in terms of the list's items.
+    /// 获取当前滚动偏移量，以列表项为单位表示。
     pub fn logical_scroll_top(&self) -> ListOffset {
         self.0.borrow().logical_scroll_top()
     }
 
-    /// Scroll the list by the given offset
+    /// 将列表滚动给定偏移量。
     pub fn scroll_by(&self, distance: Pixels) {
         if distance == px(0.) {
             return;
@@ -569,12 +545,9 @@ impl ListState {
         state.set_scroll_anchor(Some(scroll_top));
     }
 
-    /// Scroll the list to the very end (past the last item).
+    /// 将列表滚动到最末尾（越过最后一项）。
     ///
-    /// Unlike [`scroll_to_reveal_item`], this uses the total item count as the
-    /// anchor, so the list's layout pass will walk backwards from the end and
-    /// always show the bottom of the last item — even when that item is still
-    /// growing (e.g. during streaming).
+    /// 与 [`scroll_to_reveal_item`] 不同，此方法使用总项数作为锚点，因此列表的布局过程会从末尾向前遍历，并始终显示最后一项的底部——即使该项仍在增长（例如在流式传输期间）。
     pub fn scroll_to_end(&self) {
         let state = &mut *self.0.borrow_mut();
         let item_count = state.items.summary().count;
@@ -584,10 +557,7 @@ impl ListState {
         }));
     }
 
-    /// Set the follow mode for the list. In `Tail` mode, the list
-    /// will auto-scroll to the end and re-engage after the user
-    /// scrolls back to the bottom. In `Normal` mode, no automatic
-    /// following occurs.
+    /// 设置列表的跟随模式。在 `Tail` 模式下，列表会自动滚动到末尾，并在用户滚回底部后重新启用跟随。在 `Normal` 模式下，不会自动跟随。
     pub fn set_follow_mode(&self, mode: FollowMode) {
         if mode == FollowMode::Normal {
             self.pause_following_tail();
@@ -611,15 +581,9 @@ impl ListState {
         }
     }
 
-    /// Pause tail-following, freezing the list at its current scroll
-    /// position. Unlike [`Self::set_follow_mode`] with [`FollowMode::Normal`],
-    /// this keeps the list in `Tail` mode, so it will resume following
-    /// automatically once the view returns to the bottom. No-op when the list
-    /// isn't currently following.
+    /// 暂停跟随末尾，将列表冻结在当前滚动位置。与使用 [`FollowMode::Normal`] 调用 [`Self::set_follow_mode`] 不同，这会让列表保持在 `Tail` 模式，因此一旦视图回到末尾就会自动恢复跟随。当列表当前未跟随时，此方法不执行任何操作。
     ///
-    /// Useful when something other than the user grows an item (e.g. zooming a
-    /// diagram) and the current position should stay put rather than snapping
-    /// to the end.
+    /// 当用户以外的原因使项增长（例如缩放图表）且当前位置应保持不变而不是吸附到末尾时，此方法很有用。
     pub fn pause_following_tail(&self) {
         let state = &mut *self.0.borrow_mut();
         if state.follow_state.is_following()
@@ -630,15 +594,12 @@ impl ListState {
         state.follow_state.stop_following();
     }
 
-    /// Sets a predicate queried after item layout to determine whether the measured height is stable.
-    /// Measurements reported as `false` remain provisional and are retried on later layouts.
-    /// The consumer must request a new frame when measurement becomes ready.
+    /// 设置一个在项布局后查询的谓词，用于确定测量出的高度是否稳定。报告为 `false` 的测量结果仍为临时值，并会在后续布局中重试。当测量就绪时，使用方必须请求新帧。
     pub fn set_item_measurement_readiness(&self, ready: impl Fn(usize, &App) -> bool + 'static) {
         self.0.borrow_mut().item_measurement_ready = Some(Box::new(ready));
     }
 
-    /// Returns whether the list is currently actively following the
-    /// tail (snapping to the end on each layout).
+    /// 返回列表当前是否正在主动跟随末尾（每次布局时吸附到末尾）。
     pub fn is_following_tail(&self) -> bool {
         matches!(
             self.0.borrow().follow_state,
@@ -646,7 +607,7 @@ impl ListState {
         )
     }
 
-    /// Scroll the list to the given offset
+    /// 将列表滚动到给定偏移量。
     pub fn scroll_to(&self, mut scroll_top: ListOffset) {
         let state = &mut *self.0.borrow_mut();
         let item_count = state.items.summary().count;
@@ -662,7 +623,7 @@ impl ListState {
         state.set_scroll_anchor(Some(scroll_top));
     }
 
-    /// Scroll the list to the given item, such that the item is fully visible.
+    /// 将列表滚动到给定项，使该项完全可见。
     pub fn scroll_to_reveal_item(&self, ix: usize) {
         let state = &mut *self.0.borrow_mut();
 
@@ -694,8 +655,7 @@ impl ListState {
         state.set_scroll_anchor(Some(scroll_top));
     }
 
-    /// Get the bounds for the given item in window coordinates, if it's
-    /// been rendered.
+    /// 如果给定项已被渲染，则获取其在窗口坐标中的边界。
     pub fn bounds_for_item(&self, ix: usize) -> Option<Bounds<Pixels>> {
         let state = &*self.0.borrow();
 
@@ -724,48 +684,43 @@ impl ListState {
         None
     }
 
-    /// Call this method when the user starts dragging the scrollbar.
+    /// 当用户开始拖动滚动条时调用此方法。
     ///
-    /// This will prevent the height reported to the scrollbar from changing during the drag
-    /// as items in the overdraw get measured, and help offset scroll position changes accordingly.
+    /// 这可以防止在拖动期间随着 overdraw 区域中的项被测量而改变报告给滚动条的高度，并帮助相应地偏移滚动位置变化。
     pub fn scrollbar_drag_started(&self) {
         let mut state = self.0.borrow_mut();
         state.scrollbar_drag_start_height = Some(state.items.summary().height);
     }
 
-    /// Called when the user stops dragging the scrollbar.
+    /// 当用户停止拖动滚动条时调用。
     ///
-    /// See `scrollbar_drag_started`.
+    /// 参见 `scrollbar_drag_started`。
     pub fn scrollbar_drag_ended(&self) {
         self.0.borrow_mut().scrollbar_drag_start_height.take();
     }
 
-    /// Returns `true` if the scrollbar is currently being dragged.
+    /// 如果滚动条当前正在被拖动，则返回 `true`。
     ///
-    /// This is set between [`scrollbar_drag_started`](Self::scrollbar_drag_started)
-    /// and [`scrollbar_drag_ended`](Self::scrollbar_drag_ended) calls. Useful for
-    /// consumers that need to distinguish scrollbar drags from wheel/trackpad scrolls,
-    /// e.g. to suppress auto-scroll behavior during manual positioning.
+    /// 此状态在 [`scrollbar_drag_started`](Self::scrollbar_drag_started) 和 [`scrollbar_drag_ended`](Self::scrollbar_drag_ended) 调用之间被设置。对于需要区分滚动条拖动与滚轮/触控板滚动的使用方很有用，例如在手动定位期间抑制自动滚动行为。
     pub fn is_scrollbar_dragging(&self) -> bool {
         self.0.borrow().scrollbar_drag_start_height.is_some()
     }
 
-    /// Set the offset from the scrollbar
+    /// 设置来自滚动条的偏移量。
     pub fn set_offset_from_scrollbar(&self, point: Point<Pixels>) {
         self.0.borrow_mut().set_offset_from_scrollbar(point);
     }
 
-    /// Returns the maximum scroll offset according to the items we have measured.
-    /// This value remains constant while dragging to prevent the scrollbar from moving away unexpectedly.
+    /// 根据已测量的项返回最大滚动偏移量。
+    /// 该值在拖动期间保持不变，以防止滚动条意外移开。
     pub fn max_offset_for_scrollbar(&self) -> Point<Pixels> {
         let state = self.0.borrow();
         point(Pixels::ZERO, state.max_scroll_offset())
     }
 
-    /// Returns the current scroll offset adjusted for the scrollbar.
+    /// 返回针对滚动条调整后的当前滚动偏移量。
     ///
-    /// The returned offset has a negative `y` component representing
-    /// how far the content has scrolled.
+    /// 返回的偏移量具有负的 `y` 分量，表示内容已滚动的距离。
     pub fn scroll_px_offset_for_scrollbar(&self) -> Point<Pixels> {
         let state = &self.0.borrow();
 
@@ -776,18 +731,14 @@ impl ListState {
         Point::new(px(0.), -state.scroll_top(&state.logical_scroll_top()))
     }
 
-    /// Return the bounds of the viewport in pixels.
+    /// 返回视口的边界（以像素为单位）。
     pub fn viewport_bounds(&self) -> Bounds<Pixels> {
         self.0.borrow().last_layout_bounds.unwrap_or_default()
     }
 
-    /// Returns whether the item is entirely above the viewport, or `None` if
-    /// the list has not measured enough layout to know.
+    /// 返回该项是否完全位于视口上方；如果列表尚未测量足够的布局信息，则返回 `None`。
     ///
-    /// A zero-height viewport still yields a definitive answer: callers may
-    /// size sibling UI based on this query (potentially squeezing the list
-    /// itself to zero height), so returning `None` in that case would make
-    /// the answer oscillate from frame to frame.
+    /// 高度为零的视口仍会给出确定答案：调用方可能会根据此查询调整同级 UI 的大小（可能将列表本身挤压到零高度），因此在这种情况下返回 `None` 会让答案在帧之间来回振荡。
     pub fn item_is_above_viewport(&self, ix: usize) -> Option<bool> {
         let viewport_bounds = self.0.borrow().last_layout_bounds?;
 
@@ -802,11 +753,9 @@ impl ListState {
         Some(item_bounds.bottom() <= viewport_bounds.top())
     }
 
-    /// Returns whether the item is entirely below the viewport, or `None` if
-    /// the list has not measured enough layout to know.
+    /// 返回该项是否完全位于视口下方；如果列表尚未测量足够的布局信息，则返回 `None`。
     ///
-    /// See [`Self::item_is_above_viewport`] for why a zero-height viewport
-    /// still yields a definitive answer.
+    /// 关于高度为零的视口为何仍能给出确定答案，请参见 [`Self::item_is_above_viewport`]。
     pub fn item_is_below_viewport(&self, ix: usize) -> Option<bool> {
         let viewport_bounds = self.0.borrow().last_layout_bounds?;
 
@@ -1422,13 +1371,12 @@ impl std::fmt::Debug for ListItem {
     }
 }
 
-/// An offset into the list's items, in terms of the item index and the number
-/// of pixels off the top left of the item.
+/// 列表项中的偏移量，以项索引和距离项左上角的像素数表示。
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ListOffset {
-    /// The index of an item in the list
+    /// 列表中项的索引。
     pub item_ix: usize,
-    /// The number of pixels to offset from the item index.
+    /// 相对于项索引的像素偏移量。
     pub offset_in_item: Pixels,
 }
 

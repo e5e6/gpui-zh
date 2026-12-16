@@ -1,9 +1,9 @@
 //! Touch gesture recognition vocabulary.
 //!
-//! GPUI recognizes gestures from raw [`TouchEvent`](crate::TouchEvent)s using
+//! GPUI recognizes gestures from raw [`TouchEvent`]s using
 //! a portable recognizer. Taps synthesize mouse presses and releases so
 //! existing click listeners and text selection work on mobile. Pans produce
-//! [`ScrollEvent`](crate::ScrollEvent)s, including post-release
+//! [`ScrollEvent`]s, including post-release
 //! momentum. Long presses and touch drags can be claimed by element listeners.
 
 use std::collections::VecDeque;
@@ -352,7 +352,7 @@ pub struct GestureKinds {
     /// Long press, surfaced as [`LongPressEvent`].
     pub long_press: bool,
     /// Pan/scroll (including fling momentum), surfaced as
-    /// [`ScrollEvent`](crate::ScrollEvent)s.
+    /// [`ScrollEvent`]s.
     pub pan: bool,
     /// Pinch to zoom, surfaced as [`PinchEvent`](crate::PinchEvent)s.
     pub pinch: bool,

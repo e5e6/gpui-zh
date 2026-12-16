@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BorderStyle","Primitive","PrimitiveBatch"],"fn":["quad_depth","quad_depth_scale"],"struct":["MonochromeSprite","PaddedBool32","PaintNativeView","PaintSurface","PaintedPath","PathCurve","PathPaint","PathTile","PolychromeSprite","Quad","Scene","Shadow","SpriteAnimationId","SubpixelSprite","TransformationMatrix","Underline"],"type":["DrawOrder"]};

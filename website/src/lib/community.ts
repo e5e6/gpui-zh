@@ -1,3 +1,5 @@
+import { withBase } from "./site.mjs";
+
 export const communityChannels = {
   discord: {
     href: "https://discord.com/invite/zedindustries",
@@ -11,4 +13,4 @@ export const communityChannels = {
   },
 };
 
-export const contributingGuideHref = "/docs/contributing/";
+export const contributingGuideHref = withBase("/docs/contributing/");

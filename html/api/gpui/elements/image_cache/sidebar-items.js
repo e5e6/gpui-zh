@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["image_cache","retain_all"],"struct":["AnyImageCache","ImageCacheElement","ImageCacheItem","RetainAllImageCache","RetainAllImageCacheProvider"],"trait":["ImageCache","ImageCacheProvider"]};

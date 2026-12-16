@@ -1,56 +1,42 @@
 ---
-title: Troubleshooting
-description: Fix common GPUI build, windowing, and text rendering problems.
+title: 故障排查
+description: 修复常见的 GPUI 构建、窗口和文本渲染问题。
 ---
 
-# Troubleshooting
+# 故障排查
 
-## Text takes up space but doesn't appear on macOS {#missing-macos-glyphs}
+## 文本占据空间但在 macOS 上不显示 {#missing-macos-glyphs}
 
-Enable `font-kit` on `gpui_platform` in your `Cargo.toml`, then rerun your app.
-Without it, the fallback text system lays out text but doesn't draw glyphs.
+在 `Cargo.toml` 中为 `gpui_platform` 启用 `font-kit`，然后重新运行应用。未启用时，回退的文本系统会布局文本，但不会绘制字形。
 
-## No window appears on Linux {#no-linux-window}
+## Linux 上没有窗口出现 {#no-linux-window}
 
-1. Enable the [`gpui_platform` feature](./platforms/linux.md#gpui-platform-features)
-   for your desktop session.
-2. Install the [Linux system packages](./platforms/linux.md#system-dependencies)
-   for that backend.
-3. Rerun your app from a terminal in your desktop session. Check `WAYLAND_DISPLAY`
-   for Wayland or `DISPLAY` for X11. Setting the variable doesn't give your shell
-   access to the display server.
+1. 为你的桌面会话启用对应的 [`gpui_platform` 特性](./platforms/linux.md#gpui-platform-features)。
+2. 安装该后端所需的 [Linux 系统包](./platforms/linux.md#system-dependencies)。
+3. 在桌面会话的终端中重新运行应用。Wayland 请检查 `WAYLAND_DISPLAY`，X11 请检查 `DISPLAY`。设置环境变量不会让你的 shell 获得访问显示服务器的权限。
 
-Without a usable display backend, your app may start in headless mode.
+如果没有可用的显示后端，应用可能会以无头模式启动。
 
-## The build reports a Metal or Xcode error on macOS {#metal-or-xcode-errors}
+## 构建在 macOS 上报告 Metal 或 Xcode 错误 {#metal-or-xcode-errors}
 
-If `xcrun` can't find `metal` or `metallib`, check which Xcode developer directory
-is selected:
+如果 `xcrun` 找不到 `metal` 或 `metallib`，请检查当前选择的是哪个 Xcode 开发者目录：
 
 ```sh
 xcode-select --print-path
 ```
 
-If the path doesn't point to a full Xcode installation, follow the
-[Xcode setup steps](./platforms/macos.md#system-dependencies). The standalone
-Command Line Tools don't include the tools GPUI uses to compile and link Metal
-shaders.
+如果该路径没有指向完整的 Xcode 安装，请遵循 [Xcode 设置步骤](./platforms/macos.md#system-dependencies)。独立的 Command Line Tools 不包含 GPUI 用来编译和链接 Metal 着色器的工具。
 
-If full Xcode is selected but `metal` still fails, install the Metal Toolchain
-if your Xcode version ships it separately:
+如果已选择完整 Xcode，但 `metal` 仍然失败，请在你的 Xcode 版本单独提供 Metal Toolchain 时安装它：
 
 ```sh
 xcodebuild -downloadComponent MetalToolchain
 ```
 
-If the download fails because Xcode hasn't finished setup, run
-`xcodebuild -runFirstLaunch` and retry the download.
+如果下载因 Xcode 尚未完成设置而失败，请运行 `xcodebuild -runFirstLaunch`，然后重试下载。
 
-Rebuild your app after fixing the Xcode setup.
+修复 Xcode 设置后，重新构建应用。
 
-## The linker can't find a Linux library {#linux-link-errors}
+## 链接器找不到 Linux 库 {#linux-link-errors}
 
-Match the missing library in the build error to its
-[package for your distribution](./platforms/linux.md#system-dependencies).
-Install the development package and rebuild. The runtime package may not include
-the headers, `pkg-config` metadata, or linker files you need.
+将构建错误中缺失的库与你所在发行版的[软件包](./platforms/linux.md#system-dependencies)对应起来。安装开发包并重新构建。运行时包可能不包含你需要的头文件、`pkg-config` 元数据或链接器文件。

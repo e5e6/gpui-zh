@@ -1,120 +1,63 @@
 ---
-title: "Entities and Data Flow"
-description: "Store, share, and observe state with GPUI entities."
+title: "实体与数据流"
+description: "使用 GPUI 实体存储、共享和观察状态。"
 ---
 
-# Entities and Data Flow
+# 实体与数据流
 
-An entity is a value of type `T` that GPUI manages as a distinct part of your
-app. It can be a document, a view that implements `Render`, or a listener
-that responds to another entity's events. `Entity<T>` is a handle to that
-value: cloning the handle lets two parts of your app work with the same entity.
+实体是 GPUI 作为应用中的一个独立部分来管理的 `T` 类型值。它可以是一份文档、一个实现了 `Render` 的视图，或是一个响应其他实体事件的监听器。`Entity<T>` 是该值的句柄：克隆句柄可以让应用的多个部分操作同一个实体。
 
-The [ownership example][ownership] creates two `Counter` entities. The first
-emits a change; the second doubles the increment and adds it to its own count.
+[所有权示例][ownership] 创建了两个 `Counter` 实体。第一个发出变更；第二个将增量翻倍，并加到自己的计数中。
 
 ```rust
 {{#include ../../../crates/gpui/examples/ownership_post.rs:24:42}}
 ```
 
-## Create an entity {#create-an-entity}
+## 创建实体 {#create-an-entity}
 
-Call `cx.new` to create an entity and get its `Entity<T>` handle. The
-constructor receives the new entity's `Context<T>`: the [context](contexts.md)
-for code running on behalf of that entity. It gives access to everything `App`
-does, and adds entity-specific operations such as `notify`, `emit`, and
-registering listeners. Here the second counter uses its context to subscribe to
-changes from the first and to read the first counter's initial value.
+调用 `cx.new` 创建实体，并获取其 `Entity<T>` 句柄。构造函数会收到新实体的 `Context<T>`：即代表该实体运行的代码所使用的[上下文](contexts.md)。它提供 `App` 的全部能力，并增加实体专属操作，例如 `notify`、`emit` 和注册监听器。这里第二个计数器使用自己的上下文订阅第一个计数器的变更，并读取第一个计数器的初始值。
 
-During rendering, use `window.use_state(cx, ...)` for state that belongs to
-an element inside a view rather than to the view itself, such as whether a
-dropdown is open. You don't need a field on the parent view or a separate view
-type. It creates an entity on first use and returns the same entity on
-consecutive frames at the same element path and call site. When that entity
-notifies, GPUI re-renders the view that called `use_state`. For repeated calls
-at one site, such as rows in a list, use `window.use_keyed_state` with a stable
-item key. Once the element stops being rendered, the window drops its handle;
-another strong handle can still keep the entity alive.
+在渲染期间，如果状态属于视图内部的某个元素而不是视图本身（例如下拉菜单是否打开），请使用 `window.use_state(cx, ...)`。你不需要在父视图上增加字段，也不需要单独定义视图类型。它会在首次使用时创建一个实体；后续帧若在同一元素路径和调用点，则返回同一个实体。当该实体通知变更时，GPUI 会重新渲染调用 `use_state` 的视图。对于同一调用点的重复调用（例如列表中的行），请使用 `window.use_keyed_state` 并提供稳定的条目键。元素不再渲染后，窗口会释放其句柄；不过其他强句柄仍可使实体保持存活。
 
-If you need the entity's ID before constructing its value, `cx.reserve_entity`
-and `cx.insert_entity` split creation into those two steps.
+如果你需要在构造实体值之前获得实体 ID，可以用 `cx.reserve_entity` 和 `cx.insert_entity` 将创建拆成两步。
 
-## Read and update state {#read-and-update-state}
+## 读取和更新状态 {#read-and-update-state}
 
-Call `counter.read(cx)` with `&App` to borrow a `&Counter`. Multiple shared
-reads of the same entity are fine. Use `counter.read_with(cx, |counter, cx| ...)`
-when you have an `AppContext` and want to return a result from a read closure.
+通过 `counter.read(cx)` 并传入 `&App` 来借用 `&Counter`。同一实体可以有多个共享读取。当你拥有 `AppContext` 并希望从读取闭包返回值时，使用 `counter.read_with(cx, |counter, cx| ...)`。
 
-Call `counter.update(cx, ...)` to change the state. Inside the closure, use the
-`&mut Counter` and `&mut Context<Counter>` it receives. Don't read or update the
-same entity through its handle while the update closure is running: the update
-has exclusive access, so re-entering it through the handle panics. This applies
-even if you go through another entity before coming back to the first.
+调用 `counter.update(cx, ...)` 来修改状态。在闭包内使用接收到的 `&mut Counter` 和 `&mut Context<Counter>`。不要在更新闭包运行期间通过句柄读取或更新同一实体：更新拥有独占访问权，因此在闭包内经由句柄重入会发生 panic。即使先经过另一个实体再回到第一个实体，这一点仍然适用。
 
-Use `counter.update_in(cx, ...)` with a visual context when the closure also
-needs a `Window`. To replace the whole value and notify observers, use
-`counter.write(cx, value)`.
+当闭包还需要 `Window` 时，配合视觉上下文使用 `counter.update_in(cx, ...)`。若要替换整个值并通知观察者，请使用 `counter.write(cx, value)`。
 
-## Break reference cycles with `WeakEntity` {#weak-entity}
+## 用 `WeakEntity` 打破引用循环 {#weak-entity}
 
-Use `entity.downgrade()` for a reference that should not keep the target alive,
-such as a child pointing back to its parent. Cloning an `Entity<T>` creates
-another strong handle, not a copy of the state. If two entities hold strong
-handles to each other, both stay alive even after the rest of the app drops
-its handles.
+当引用不应让目标保持存活时（例如子实体指回父实体），使用 `entity.downgrade()`。克隆 `Entity<T>` 会创建另一个强句柄，而不是复制状态。如果两个实体互相持有强句柄，那么即使应用的其他部分都丢弃了它们的句柄，两者仍会保持存活。
 
-Call `WeakEntity<T>::upgrade()` to get a strong handle, or `None` if the entity
-is gone. You can also call `update` or `read_with` on the weak handle and handle
-the error if the entity no longer exists.
+调用 `WeakEntity<T>::upgrade()` 获取强句柄；如果实体已不存在，则返回 `None`。你也可以在弱句柄上调用 `update` 或 `read_with`，并在实体不再存在时处理错误。
 
-## Listen to another entity {#observe-state-changes}
+## 监听另一个实体 {#observe-state-changes}
 
-A subscription is a callback that GPUI runs on behalf of one entity when
-something happens to another. Register it on the listening entity's context:
-`cx.observe` runs it when the other entity calls `notify`, and `cx.subscribe`
-runs it when the other entity emits an event. Neither call runs your callback
-inline: GPUI delivers these effects after the outermost app update finishes,
-and passes the callback the listener's own state and context.
+订阅是当某个实体发生某件事时，GPUI 代表一个实体运行的回调。请在监听实体的上下文上注册它：当另一个实体调用 `notify` 时，`cx.observe` 会运行回调；当另一个实体发出事件时，`cx.subscribe` 会运行回调。这两个调用都不会内联执行回调：GPUI 会在最外层应用更新结束后投递这些效果，并将监听者自己的状态和上下文传给回调。
 
-Both methods return a `Subscription` handle. The callback stays registered while
-the handle exists, and dropping the handle unregisters it. Calling `.detach()`
-gives up the handle without unregistering, so the callback lasts as long as
-both entities do. [Choose the subscription lifetime](#keep-subscriptions-alive)
-covers which to use.
+两个方法都返回一个 `Subscription` 句柄。句柄存在期间，回调保持注册；丢弃句柄会注销回调。调用 `.detach()` 会放弃句柄但不注销，因此回调会一直存在，直到两个实体都不再存活。[选择订阅生命周期](#keep-subscriptions-alive) 说明了该选用哪一种方式。
 
-### Observe state changes {#notifications}
+### 观察状态变化 {#notifications}
 
-Call `cx.notify()` when a state change affects rendering or needs to reach
-observers. GPUI invalidates rendering that depends on the entity and runs
-callbacks registered with `cx.observe` as it processes the update. A mutation
-inside `update` doesn't call `notify` on its own.
+当状态变化影响渲染或需要通知观察者时，调用 `cx.notify()`。GPUI 会在处理更新时使依赖该实体的渲染失效，并运行通过 `cx.observe` 注册的回调。`update` 内部的状态修改不会自动调用 `notify`。
 
-Use `cx.observe` when the listener needs to read the latest state rather than
-receive a payload describing each change.
+当监听者需要读取最新状态，而不是接收描述每次变化的载荷时，使用 `cx.observe`。
 
-### Send typed events {#send-typed-events}
+### 发送类型化事件 {#send-typed-events}
 
-Use an event when listeners need to know what happened, not only that state
-changed. Implement `EventEmitter<Event>` on the emitting type, call
-`cx.emit(event)` in its update, and register a listener with `cx.subscribe`.
-In this example, `Counter` implements `EventEmitter<Change>` and emits a
-`Change` with an `increment` of `2`. GPUI delivers the event after the update
-closure finishes, so the subscriber's count is already `4` by the assertion.
+当监听者需要知道发生了什么，而不仅仅是状态发生了变化时，使用事件。在发出事件的类型上实现 `EventEmitter<Event>`，在其更新中调用 `cx.emit(event)`，并通过 `cx.subscribe` 注册监听者。在本例中，`Counter` 实现了 `EventEmitter<Change>`，并发出一个 `increment` 为 `2` 的 `Change`。GPUI 会在更新闭包结束后投递事件，因此执行断言时订阅者的计数已经是 `4`。
 
-Emitting an event does not replace `cx.notify()`. The two calls address
-different listeners: observers of the entity and subscribers to the event type.
+发出事件不会替代 `cx.notify()`。这两个调用面向不同的监听者：实体的观察者和事件类型的订阅者。
 
-### Choose the subscription lifetime {#keep-subscriptions-alive}
+### 选择订阅生命周期 {#keep-subscriptions-alive}
 
-If the listener should react for as long as both entities exist, detach the
-subscription, as the ownership example does. Detaching doesn't keep either
-entity alive: releasing the emitter removes its listeners, and a released
-subscriber can no longer receive callbacks.
+如果监听者需要在两个实体都存活期间一直响应，就像所有权示例那样分离订阅。分离不会让任一实体保持存活：释放发出者会移除其监听者，而被释放的订阅者无法再接收回调。
 
-Keep the `Subscription` in a field when you need control over when to stop,
-for example when a view switches to a different document. Dropping the handle
-unregisters the callback. The [testing example][testing] shows how to store
-one in `_subscription`.
+当你需要控制何时停止时（例如视图切换到了另一个文档），将 `Subscription` 保存在字段中。丢弃句柄会注销回调。[测试示例][testing] 展示了如何将其保存在 `_subscription` 中。
 
 [ownership]: https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/ownership_post.rs
 [testing]: https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/testing.rs

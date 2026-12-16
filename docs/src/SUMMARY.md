@@ -1,43 +1,43 @@
-# Summary
+# 目录
 
-[Introduction](./introduction.md)
+[简介](./introduction.md)
 
-# Getting Started
+# 入门
 
-- [Quick Start](./quick-start.md)
-- [Installation](./installation.md)
-- [Troubleshooting](./troubleshooting.md)
+- [快速开始](./quick-start.md)
+- [安装](./installation.md)
+- [故障排查](./troubleshooting.md)
 
-# Core Concepts
+# 核心概念
 
-- [Overview](./concepts/overview.md)
-- [Entities and Data Flow](./concepts/entities.md)
-- [Contexts](./concepts/contexts.md)
-- [Views and Elements](./concepts/views-elements.md)
-- [Focus](./concepts/focus.md)
-- [Actions and Key Bindings](./concepts/actions.md)
-- [Async and Background Work](./concepts/async.md)
-- [Testing](./concepts/testing.md)
+- [概述](./concepts/overview.md)
+- [实体与数据流](./concepts/entities.md)
+- [上下文](./concepts/contexts.md)
+- [视图与元素](./concepts/views-elements.md)
+- [焦点](./concepts/focus.md)
+- [动作与按键绑定](./concepts/actions.md)
+- [异步与后台工作](./concepts/async.md)
+- [测试](./concepts/testing.md)
 
-# App Features
+# 应用功能
 
-- [Accessibility](./app/accessibility.md)
+- [无障碍](./app/accessibility.md)
 
-# Platform Support
+# 平台支持
 
 - [macOS](./platforms/macos.md)
 - [Windows](./platforms/windows.md)
 - [Linux](./platforms/linux.md)
 - [Web](./platforms/web.md)
 
-# Examples
+# 示例
 
-- [Example Gallery](./examples.md)
+- [示例库](./examples.md)
 
-# Reference
+# 参考
 
-- [Versioning and Releases](./reference/versioning.md)
+- [版本与发布](./reference/versioning.md)
 
-# Contributing
+# 参与贡献
 
-- [Contributing to GPUI](./contributing.md)
+- [为 GPUI 做贡献](./contributing.md)

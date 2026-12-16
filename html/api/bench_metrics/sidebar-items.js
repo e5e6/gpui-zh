@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BENCH_MEASUREMENT_ENV_VAR","PRIMARY_METRIC_NAME"],"enum":["AllocationMetric","HardwareEvent","MetricScope","ResourceMetric"],"fn":["allocation_stats"],"mod":["unsupported"],"struct":["AllocationCounter","AllocationStats","BenchMeasurement","CountFormatter","CountingAllocator","HardwareCounter","MetricReport","ResourceCounter"]};

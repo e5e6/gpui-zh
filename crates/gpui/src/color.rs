@@ -1,3 +1,5 @@
+//! 颜色
+
 use anyhow::{Context as _, bail};
 use schemars::{JsonSchema, json_schema};
 use serde::{
@@ -10,19 +12,19 @@ use std::{
     hash::{Hash, Hasher},
 };
 
-/// Convert an RGB hex color code number to a color type
+/// 将 RGB 十六进制颜色码数值转换为颜色类型。
 pub fn rgb(hex: u32) -> Rgba {
     let [_, r, g, b] = hex.to_be_bytes().map(|b| (b as f32) / 255.0);
     Rgba { r, g, b, a: 1.0 }
 }
 
-/// Convert an RGBA hex color code number to [`Rgba`]
+/// 将 RGBA 十六进制颜色码数值转换为 [`Rgba`]。
 pub fn rgba(hex: u32) -> Rgba {
     let [r, g, b, a] = hex.to_be_bytes().map(|b| (b as f32) / 255.0);
     Rgba { r, g, b, a }
 }
 
-/// Swap from RGBA with premultiplied alpha to BGRA
+/// 将使用预乘 alpha 的 RGBA 转换为 BGRA。
 pub fn swap_rgba_pa_to_bgra(color: &mut [u8]) {
     color.swap(0, 2);
     if color[3] > 0 {
@@ -33,17 +35,17 @@ pub fn swap_rgba_pa_to_bgra(color: &mut [u8]) {
     }
 }
 
-/// An RGBA color
+/// RGBA 颜色。
 #[derive(PartialEq, Clone, Copy, Default)]
 #[repr(C)]
 pub struct Rgba {
-    /// The red component of the color, in the range 0.0 to 1.0
+    /// 颜色的红色分量，取值范围为 0.0 到 1.0。
     pub r: f32,
-    /// The green component of the color, in the range 0.0 to 1.0
+    /// 颜色的绿色分量，取值范围为 0.0 到 1.0。
     pub g: f32,
-    /// The blue component of the color, in the range 0.0 to 1.0
+    /// 颜色的蓝色分量，取值范围为 0.0 到 1.0。
     pub b: f32,
-    /// The alpha component of the color, in the range 0.0 to 1.0
+    /// 颜色的 alpha 分量，取值范围为 0.0 到 1.0。
     pub a: f32,
 }
 
@@ -54,7 +56,7 @@ impl fmt::Debug for Rgba {
 }
 
 impl Rgba {
-    /// Create a new [`Rgba`] color by blending this and another color together
+    /// 通过将当前颜色与另一个颜色混合，创建一个新的 [`Rgba`] 颜色。
     pub fn blend(&self, other: Rgba) -> Self {
         if other.a >= 1.0 {
             other
@@ -70,10 +72,10 @@ impl Rgba {
         }
     }
 
-    /// Returns a new RGBA color with the same red, green and blue channels, but
-    /// with a new alpha value.
+    /// 返回一个新的 RGBA 颜色，其红、绿、蓝通道保持不变，但使用新的 alpha 值。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::rgba;
     /// let color = rgba(0xFF0000FF);
@@ -81,9 +83,10 @@ impl Rgba {
     /// assert_eq!(faded.a, 0.25);
     /// ```
     ///
-    /// This will return a red color with 25% opacity.
+    /// 这会返回一个不透明度为 25% 的红色。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::rgba;
     /// let color = rgba(0x3399FFCC);
@@ -91,7 +94,7 @@ impl Rgba {
     /// assert_eq!(transparent.a, 0.0);
     /// ```
     ///
-    /// This will return the same blue color, fully transparent.
+    /// 这会返回相同的蓝色，但完全透明。
     pub fn alpha(&self, a: f32) -> Self {
         Rgba {
             r: self.r,
@@ -101,28 +104,29 @@ impl Rgba {
         }
     }
 
-    /// Returns a new RGBA color with the same red, green, and blue channels,
-    /// but with the alpha channel multiplied by the given factor.
+    /// 返回一个新的 RGBA 颜色，其红、绿、蓝通道保持不变，但 alpha 通道会乘以给定因子。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::rgba;
-    /// let color = rgba(0xFF0000FF); // Fully opaque red
+    /// let color = rgba(0xFF0000FF); // 完全不透明的红色
     /// let faded = color.opacity(0.5);
     /// assert_eq!(faded.a, 0.5);
     /// ```
     ///
-    /// This will return a red color with 50% opacity.
+    /// 这会返回不透明度为 50% 的红色。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::rgba;
-    /// let color = rgba(0x3399FFCC); // A light blue with 80% opacity
+    /// let color = rgba(0x3399FFCC); // 不透明度为 80% 的浅蓝色
     /// let faded = color.opacity(0.5);
     /// assert!((faded.a - 0.4).abs() < 1e-6);
     /// ```
     ///
-    /// This will return the same blue color scaled down to 40% opacity.
+    /// 这会返回相同的蓝色，其不透明度降低到 40%。
     pub fn opacity(&self, factor: f32) -> Self {
         Rgba {
             r: self.r,
@@ -268,8 +272,7 @@ impl TryFrom<&'_ str> for Rgba {
                     0xf
                 };
 
-                /// Duplicates a given hex digit.
-                /// E.g., `0xf` -> `0xff`.
+                /// 复制给定的十六进制数字，例如 `0xf` -> `0xff`。
                 const fn duplicate(value: u8) -> u8 {
                     (value << 4) | value
                 }
@@ -328,20 +331,20 @@ impl TryFrom<&'_ str> for Rgba {
     }
 }
 
-/// An HSLA color
+/// HSLA 颜色。
 #[derive(Default, Copy, Clone, Debug)]
 #[repr(C)]
 pub struct Hsla {
-    /// Hue, in a range from 0 to 1
+    /// 色相，取值范围为 0 到 1。
     pub h: f32,
 
-    /// Saturation, in a range from 0 to 1
+    /// 饱和度，取值范围为 0 到 1。
     pub s: f32,
 
-    /// Lightness, in a range from 0 to 1
+    /// 亮度，取值范围为 0 到 1。
     pub l: f32,
 
-    /// Alpha, in a range from 0 to 1
+    /// alpha 值，取值范围为 0 到 1。
     pub a: f32,
 }
 
@@ -420,7 +423,7 @@ impl Display for Hsla {
     }
 }
 
-/// Construct an [`Hsla`] object from plain values
+/// 根据给定数值构造 [`Hsla`] 对象。
 pub const fn hsla(h: f32, s: f32, l: f32, a: f32) -> Hsla {
     Hsla {
         h: h.clamp(0., 1.),
@@ -430,7 +433,7 @@ pub const fn hsla(h: f32, s: f32, l: f32, a: f32) -> Hsla {
     }
 }
 
-/// Pure black in [`Hsla`]
+/// [`Hsla`] 中的纯黑色。
 pub const fn black() -> Hsla {
     Hsla {
         h: 0.,
@@ -440,7 +443,7 @@ pub const fn black() -> Hsla {
     }
 }
 
-/// Transparent black in [`Hsla`]
+/// [`Hsla`] 中的透明黑色。
 pub const fn transparent_black() -> Hsla {
     Hsla {
         h: 0.,
@@ -450,7 +453,7 @@ pub const fn transparent_black() -> Hsla {
     }
 }
 
-/// Transparent white in [`Hsla`]
+/// [`Hsla`] 中的透明白色。
 pub const fn transparent_white() -> Hsla {
     Hsla {
         h: 0.,
@@ -460,7 +463,7 @@ pub const fn transparent_white() -> Hsla {
     }
 }
 
-/// Opaque grey in [`Hsla`], values will be clamped to the range [0, 1]
+/// [`Hsla`] 中的不透明灰色，数值会被限制在 [0, 1] 范围内。
 pub const fn opaque_grey(lightness: f32, opacity: f32) -> Hsla {
     Hsla {
         h: 0.,
@@ -470,7 +473,7 @@ pub const fn opaque_grey(lightness: f32, opacity: f32) -> Hsla {
     }
 }
 
-/// Pure white in [`Hsla`]
+/// [`Hsla`] 中的纯白色。
 pub const fn white() -> Hsla {
     Hsla {
         h: 0.,
@@ -480,7 +483,7 @@ pub const fn white() -> Hsla {
     }
 }
 
-/// The color red in [`Hsla`]
+/// [`Hsla`] 中的红色。
 pub const fn red() -> Hsla {
     Hsla {
         h: 0.,
@@ -490,7 +493,7 @@ pub const fn red() -> Hsla {
     }
 }
 
-/// The color blue in [`Hsla`]
+/// [`Hsla`] 中的蓝色。
 pub const fn blue() -> Hsla {
     Hsla {
         h: 0.6666666667,
@@ -500,7 +503,7 @@ pub const fn blue() -> Hsla {
     }
 }
 
-/// The color green in [`Hsla`]
+/// [`Hsla`] 中的绿色。
 pub const fn green() -> Hsla {
     Hsla {
         h: 0.3333333333,
@@ -510,7 +513,7 @@ pub const fn green() -> Hsla {
     }
 }
 
-/// The color yellow in [`Hsla`]
+/// [`Hsla`] 中的黄色。
 pub const fn yellow() -> Hsla {
     Hsla {
         h: 0.1666666667,
@@ -521,62 +524,61 @@ pub const fn yellow() -> Hsla {
 }
 
 impl Hsla {
-    /// Converts this HSLA color to an RGBA color.
+    /// 将当前 HSLA 颜色转换为 RGBA 颜色。
     pub fn to_rgb(self) -> Rgba {
         self.into()
     }
 
-    /// The color red
+    /// 红色。
     pub const fn red() -> Self {
         red()
     }
 
-    /// The color green
+    /// 绿色。
     pub const fn green() -> Self {
         green()
     }
 
-    /// The color blue
+    /// 蓝色。
     pub const fn blue() -> Self {
         blue()
     }
 
-    /// The color black
+    /// 黑色。
     pub const fn black() -> Self {
         black()
     }
 
-    /// The color white
+    /// 白色。
     pub const fn white() -> Self {
         white()
     }
 
-    /// The color transparent black
+    /// 透明黑色。
     pub const fn transparent_black() -> Self {
         transparent_black()
     }
 
-    /// Returns true if the HSLA color is fully transparent, false otherwise.
+    /// 如果 HSLA 颜色完全透明则返回 `true`，否则返回 `false`。
     pub fn is_transparent(&self) -> bool {
         self.a == 0.0
     }
 
-    /// Returns true if the HSLA color is fully opaque, false otherwise.
+    /// 如果 HSLA 颜色完全不透明则返回 `true`，否则返回 `false`。
     pub fn is_opaque(&self) -> bool {
         self.a == 1.0
     }
 
-    /// Blends `other` on top of `self` based on `other`'s alpha value. The resulting color is a combination of `self`'s and `other`'s colors.
+    /// 根据 `other` 的 alpha 值，将 `other` 叠加到 `self` 之上。结果颜色是 `self` 与 `other` 颜色的组合。
     ///
-    /// If `other`'s alpha value is 1.0 or greater, `other` color is fully opaque, thus `other` is returned as the output color.
-    /// If `other`'s alpha value is 0.0 or less, `other` color is fully transparent, thus `self` is returned as the output color.
-    /// Else, the output color is calculated as a blend of `self` and `other` based on their weighted alpha values.
+    /// 如果 `other` 的 alpha 值大于等于 1.0，则 `other` 颜色完全不透明，因此返回 `other` 作为结果颜色；如果 `other` 的 alpha 值小于等于 0.0，则 `other` 颜色完全透明，因此返回 `self` 作为结果颜色；否则，结果颜色根据 `self` 和 `other` 的加权 alpha 值混合得到。
     ///
-    /// Assumptions:
-    /// - Alpha values are contained in the range [0, 1], with 1 as fully opaque and 0 as fully transparent.
-    /// - The relative contributions of `self` and `other` is based on `self`'s alpha value (`self.a`) and `other`'s  alpha value (`other.a`), `self` contributing `self.a * (1.0 - other.a)` and `other` contributing its own alpha value.
-    /// - RGB color components are contained in the range [0, 1].
-    /// - If `self` and `other` colors are out of the valid range, the blend operation's output and behavior is undefined.
+    /// 假设：
+    ///
+    /// - alpha 值的范围在 [0, 1] 内，1 表示完全不透明，0 表示完全透明。
+    /// - `self` 和 `other` 的相对贡献由 `self` 的 alpha 值（`self.a`）和 `other` 的 alpha 值（`other.a`）决定：`self` 的贡献为 `self.a * (1.0 - other.a)`，`other` 则按其自身 alpha 值贡献。
+    /// - RGB 颜色分量的范围在 [0, 1] 内。
+    /// - 如果 `self` 和 `other` 的颜色超出有效范围，混合操作的输出和行为是未定义的。
     pub fn blend(self, other: Hsla) -> Hsla {
         let alpha = other.a;
 
@@ -592,7 +594,7 @@ impl Hsla {
         }
     }
 
-    /// Returns a new HSLA color with the same hue, and lightness, but with no saturation.
+    /// 返回一个新的 HSLA 颜色，其色相和亮度保持不变，但饱和度为零。
     pub fn grayscale(&self) -> Self {
         Hsla {
             h: self.h,
@@ -602,37 +604,35 @@ impl Hsla {
         }
     }
 
-    /// Fade out the color by a given factor. This factor should be between 0.0 and 1.0.
-    /// Where 0.0 will leave the color unchanged, and 1.0 will completely fade out the color.
+    /// 按给定因子淡化颜色。该因子应在 0.0 到 1.0 之间：0.0 会使颜色保持不变，1.0 则会使颜色完全淡出。
     pub fn fade_out(&mut self, factor: f32) {
         self.a *= 1.0 - factor.clamp(0., 1.);
     }
 
-    /// Multiplies the alpha value of the color by a given factor
-    /// and returns a new HSLA color.
+    /// 将颜色的 alpha 值乘以给定因子，并返回新的 HSLA 颜色。
     ///
-    /// Useful for transforming colors with dynamic opacity,
-    /// like a color from an external source.
+    /// 适用于需要动态调整不透明度来变换颜色的场景，例如处理来自外部的颜色。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// let color = gpui::red();
     /// let faded_color = color.opacity(0.5);
     /// assert_eq!(faded_color.a, 0.5);
     /// ```
     ///
-    /// This will return a red color with half the opacity.
+    /// 这会返回不透明度减半的红色。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::hsla;
-    /// let color = hsla(0.7, 1.0, 0.5, 0.7); // A saturated blue
+    /// let color = hsla(0.7, 1.0, 0.5, 0.7); // 饱和的蓝色
     /// let faded_color = color.opacity(0.16);
     /// assert!((faded_color.a - 0.112).abs() < 1e-6);
     /// ```
     ///
-    /// This will return a blue color with around ~10% opacity,
-    /// suitable for an element's hover or selected state.
+    /// 这会返回一个不透明度约为 10% 的蓝色，适合用于元素的悬停或选中状态。
     ///
     pub fn opacity(&self, factor: f32) -> Self {
         Hsla {
@@ -643,27 +643,28 @@ impl Hsla {
         }
     }
 
-    /// Returns a new HSLA color with the same hue, saturation,
-    /// and lightness, but with a new alpha value.
+    /// 返回一个新的 HSLA 颜色，其色相、饱和度和亮度保持不变，但使用新的 alpha 值。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// let color = gpui::red();
     /// let red_color = color.alpha(0.25);
     /// assert_eq!(red_color.a, 0.25);
     /// ```
     ///
-    /// This will return a red color with 25% opacity.
+    /// 这会返回不透明度为 25% 的红色。
     ///
-    /// Example:
+    /// 示例：
+    ///
     /// ```
     /// use gpui::hsla;
-    /// let color = hsla(0.7, 1.0, 0.5, 0.7); // A saturated blue
+    /// let color = hsla(0.7, 1.0, 0.5, 0.7); // 饱和的蓝色
     /// let faded_color = color.alpha(0.25);
     /// assert_eq!(faded_color.a, 0.25);
     /// ```
     ///
-    /// This will return a blue color with 25% opacity.
+    /// 这会返回不透明度为 25% 的蓝色。
     pub fn alpha(&self, a: f32) -> Self {
         Hsla {
             h: self.h,
@@ -749,18 +750,19 @@ pub(crate) enum BackgroundTag {
     Checkerboard = 3,
 }
 
-/// A color space for color interpolation.
+/// 用于颜色插值的颜色空间。
 ///
-/// References:
+/// 参考资料：
+///
 /// - <https://developer.mozilla.org/en-US/docs/Web/CSS/color-interpolation-method>
 /// - <https://www.w3.org/TR/css-color-4/#typedef-color-space>
 #[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize, JsonSchema)]
 #[repr(C)]
 pub enum ColorSpace {
     #[default]
-    /// The sRGB color space.
+    /// sRGB 颜色空间。
     Srgb = 0,
-    /// The Oklab color space.
+    /// Oklab 颜色空间。
     Oklab = 1,
 }
 
@@ -773,7 +775,7 @@ impl Display for ColorSpace {
     }
 }
 
-/// A background color, which can be either a solid color or a linear gradient.
+/// 背景颜色，可以是纯色或线性渐变。
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[repr(C)]
 pub struct Background {
@@ -782,7 +784,7 @@ pub struct Background {
     pub(crate) solid: Hsla,
     pub(crate) gradient_angle_or_pattern_height: f32,
     pub(crate) colors: [LinearColorStop; 2],
-    /// Padding for alignment for repr(C) layout.
+    /// 用于满足 `repr(C)` 布局对齐要求的填充。
     pad: u32,
 }
 
@@ -823,7 +825,7 @@ impl Default for Background {
     }
 }
 
-/// Creates a hash pattern background
+/// 创建斜线图案背景。
 pub fn pattern_slash(color: impl Into<Hsla>, width: f32, interval: f32) -> Background {
     let width_scaled = (width * 255.0) as u32;
     let interval_scaled = (interval * 255.0) as u32;
@@ -837,7 +839,7 @@ pub fn pattern_slash(color: impl Into<Hsla>, width: f32, interval: f32) -> Backg
     }
 }
 
-/// Creates a checkerboard pattern background
+/// 创建棋盘格图案背景。
 pub fn checkerboard(color: impl Into<Hsla>, size: f32) -> Background {
     Background {
         tag: BackgroundTag::Checkerboard,
@@ -847,7 +849,7 @@ pub fn checkerboard(color: impl Into<Hsla>, size: f32) -> Background {
     }
 }
 
-/// Creates a solid background color.
+/// 创建纯色背景。
 pub fn solid_background(color: impl Into<Hsla>) -> Background {
     Background {
         solid: color.into(),
@@ -855,11 +857,11 @@ pub fn solid_background(color: impl Into<Hsla>) -> Background {
     }
 }
 
-/// Creates a LinearGradient background color.
+/// 创建线性渐变背景。
 ///
-/// The gradient line's angle of direction. A value of `0.` is equivalent to top; increasing values rotate clockwise from there.
+/// 渐变线的方向角。值为 `0.` 时相当于朝上；数值增大会从该方向开始顺时针旋转。
 ///
-/// The `angle` is in degrees value in the range 0.0 to 360.0.
+/// `angle` 以度为单位，取值范围为 0.0 到 360.0。
 ///
 /// <https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient>
 pub fn linear_gradient(
@@ -875,21 +877,21 @@ pub fn linear_gradient(
     }
 }
 
-/// A color stop in a linear gradient.
+/// 线性渐变中的色标。
 ///
 /// <https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient#linear-color-stop>
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[repr(C)]
 pub struct LinearColorStop {
-    /// The color of the color stop.
+    /// 色标的颜色。
     pub color: Hsla,
-    /// The percentage of the gradient, in the range 0.0 to 1.0.
+    /// 色标在渐变中的百分比，取值范围为 0.0 到 1.0。
     pub percentage: f32,
 }
 
-/// Creates a new linear color stop.
+/// 创建新的线性色标。
 ///
-/// The percentage of the gradient, in the range 0.0 to 1.0.
+/// 色标在渐变中的百分比，取值范围为 0.0 到 1.0。
 pub fn linear_color_stop(color: impl Into<Hsla>, percentage: f32) -> LinearColorStop {
     LinearColorStop {
         color: color.into(),
@@ -898,7 +900,7 @@ pub fn linear_color_stop(color: impl Into<Hsla>, percentage: f32) -> LinearColor
 }
 
 impl LinearColorStop {
-    /// Returns a new color stop with the same color, but with a modified alpha value.
+    /// 返回一个新的色标，其颜色保持不变，但 alpha 值已修改。
     pub fn opacity(&self, factor: f32) -> Self {
         Self {
             percentage: self.percentage,
@@ -908,7 +910,7 @@ impl LinearColorStop {
 }
 
 impl Background {
-    /// Returns the solid color if this is a solid background, None otherwise.
+    /// 如果这是纯色背景，则返回对应的纯色，否则返回 `None`。
     pub fn as_solid(&self) -> Option<Hsla> {
         if self.tag == BackgroundTag::Solid {
             Some(self.solid)
@@ -917,7 +919,7 @@ impl Background {
         }
     }
 
-    /// Use specified color space for color interpolation.
+    /// 使用指定的颜色空间进行颜色插值。
     ///
     /// <https://developer.mozilla.org/en-US/docs/Web/CSS/color-interpolation-method>
     pub fn color_space(mut self, color_space: ColorSpace) -> Self {
@@ -925,7 +927,7 @@ impl Background {
         self
     }
 
-    /// Returns a new background color with the same hue, saturation, and lightness, but with a modified alpha value.
+    /// 返回一个新的背景颜色，其色相、饱和度和亮度保持不变，但 alpha 值已修改。
     pub fn opacity(&self, factor: f32) -> Self {
         let mut background = *self;
         background.solid = background.solid.opacity(factor);
@@ -936,7 +938,7 @@ impl Background {
         background
     }
 
-    /// Returns whether the background color is transparent.
+    /// 返回背景颜色是否透明。
     pub fn is_transparent(&self) -> bool {
         match self.tag {
             BackgroundTag::Solid => self.solid.is_transparent(),

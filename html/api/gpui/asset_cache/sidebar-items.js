@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AssetLogger","Resource"],"fn":["hash"],"trait":["Asset"]};

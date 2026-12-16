@@ -1,66 +1,48 @@
 ---
-title: "Contexts"
-description: "Choose the context you need to access GPUI state and services."
+title: "上下文"
+description: "选择访问 GPUI 状态和服务所需的上下文。"
 ---
 
-# Contexts
+# 上下文
 
-Use your callback's `cx` argument to access entities and app services. If the
-callback works with a window, you usually receive `window` alongside `cx`.
+使用回调的 `cx` 参数来访问实体和应用服务。如果回调需要操作窗口，通常还会同时收到 `window` 和 `cx`。
 
 ## `App` {#app}
 
-Use `App`, the root context, to create entities, open windows, register key
-bindings, or access app-wide state and services. The callback you pass to
-`Application::run` receives `&mut App`.
+使用根上下文 `App` 创建实体、打开窗口、注册按键绑定，或访问应用级状态和服务。传给 `Application::run` 的回调会收到 `&mut App`。
 
 ## `Context<T>` {#entity-context}
 
-Use `Context<T>` to notify observers, emit events, or register listeners for
-an entity. You receive `&mut Context<T>` when you build or update an entity of
-type `T` or render a view of that type.
+使用 `Context<T>` 为实体通知观察者、发出事件或注册监听器。当你构建或更新类型为 `T` 的实体，或渲染该类型的视图时，你会收到 `&mut Context<T>`。
 
-Use `&App` or `&mut App` in your function signature when you don't need an
-entity-specific context. `Context<T>` dereferences to `App`, so you can pass
-it to either signature with the corresponding borrow.
+当函数签名不需要实体专属上下文时，使用 `&App` 或 `&mut App`。`Context<T>` 会解引用为 `App`，因此可以配合对应的借用方式传给这两种签名。
 
 ## `Window` {#window}
 
-Use `Window` to access a window's focus and input state. `Window` is not a
-context. If your function also needs app state, pass `cx` separately and put
-`window` first to match GPUI's callback signatures. To access the window later,
-call `WindowHandle::update` with `cx`.
+使用 `Window` 访问窗口的焦点和输入状态。`Window` 不是上下文。如果函数还需要应用状态，请单独传入 `cx`，并将 `window` 放在前面，以匹配 GPUI 的回调签名。若之后要访问窗口，请配合 `cx` 调用 `WindowHandle::update`。
 
-## `AsyncApp` and `AsyncWindowContext` {#async-contexts}
+## `AsyncApp` 和 `AsyncWindowContext` {#async-contexts}
 
-Use `cx.spawn` to receive `&mut AsyncApp` in an async closure. If the task also
-needs the current window, call `cx.spawn_in(window, ...)` from a `Context<T>`
-to receive `&mut AsyncWindowContext`.
+使用 `cx.spawn` 在异步闭包中接收 `&mut AsyncApp`。如果任务还需要当前窗口，请在 `Context<T>` 上调用 `cx.spawn_in(window, ...)`，以接收 `&mut AsyncWindowContext`。
 
-You can keep either async context across `.await` points. Borrow `App` or
-`Window` in a short synchronous callback when you need it. Handle errors from
-window operations: the window may close while your task waits.
+这两种异步上下文都可以跨 `.await` 点持有。需要在短同步回调中使用 `App` 或 `Window` 时，再借用它们。请处理窗口操作的错误：任务等待期间窗口可能已经关闭。
 
-## Choose a context {#choose-a-context}
+## 选择上下文 {#choose-a-context}
 
-| Context or parameter | Where you get it                               | What you can do                                               |
-| -------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
-| `App`                | App startup and app-level callbacks            | Open windows, read and update entities, access app-wide state |
-| `Context<T>`         | Entity construction, updates, and rendering    | Access `App`, notify observers, emit events                   |
-| `Window`             | Rendering, input callbacks, and window updates | Access window state and manage focus                          |
-| `AsyncApp`           | `cx.spawn`                                     | Return to app state after an `.await`                         |
-| `AsyncWindowContext` | `cx.spawn_in(window, ...)` on `Context<T>`     | Return to app and window state after an `.await`              |
+| 上下文或参数         | 获取位置                               | 可以执行的操作                                 |
+| -------------------- | -------------------------------------- | ---------------------------------------------- |
+| `App`                | 应用启动和应用程序级回调               | 打开窗口、读取和更新实体、访问应用级状态       |
+| `Context<T>`         | 实体构造、更新和渲染                   | 访问 `App`、通知观察者、发出事件               |
+| `Window`             | 渲染、输入回调和窗口更新               | 访问窗口状态并管理焦点                         |
+| `AsyncApp`           | `cx.spawn`                             | 在 `.await` 之后回到应用状态                   |
+| `AsyncWindowContext` | `Context<T>` 上的 `cx.spawn_in(window, ...)` | 在 `.await` 之后回到应用和窗口状态        |
 
-## Use the inner `cx` {#use-the-inner-cx}
+## 使用内部的 `cx` {#use-the-inner-cx}
 
-When you call `entity.update(cx, |state, cx| ...)` or
-`window_handle.update(cx, |view, window, cx| ...)`, use the `cx` passed into the
-closure. The outer `cx` is already borrowed by the update call. Naming both
-arguments `cx` lets Rust's shadowing direct calls to the current context.
+调用 `entity.update(cx, |state, cx| ...)` 或
+`window_handle.update(cx, |view, window, cx| ...)` 时，请使用传入闭包的 `cx`。外部的 `cx` 已经被更新调用的借用占用。将两个参数都命名为 `cx`，可以让 Rust 的变量遮蔽把调用指向当前上下文。
 
-In the [input example][input], `window` starts as a `WindowHandle`. Inside
-the callback, `window` is the borrowed `Window` and `cx` is the root view's
-`Context<InputExample>`:
+在[输入示例][input]中，`window` 初始是一个 `WindowHandle`。在回调内部，`window` 是借用的 `Window`，而 `cx` 是根视图的 `Context<InputExample>`：
 
 ```rust
 {{#include ../../../crates/gpui/examples/input.rs:817:820}}

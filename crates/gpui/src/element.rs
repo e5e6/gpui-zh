@@ -1,35 +1,16 @@
-//! Elements are the workhorses of GPUI. They are responsible for laying out and painting all of
-//! the contents of a window. Elements form a tree and are laid out according to the web layout
-//! standards as implemented by [taffy](https://github.com/DioxusLabs/taffy). Most of the time,
-//! you won't need to interact with this module or these APIs directly. Elements provide their
-//! own APIs and GPUI, or other element implementation, uses the APIs in this module to convert
-//! that element tree into the pixels you see on the screen.
+//! 元素是 GPUI 的核心。它们负责布局并绘制窗口中的所有内容。元素构成一棵树，并按照 [taffy](https://github.com/DioxusLabs/taffy) 所实现的 Web 布局标准进行布局。大多数时候，你不需要直接与此模块或这些 API 交互。元素提供自己的 API，而 GPUI 或其他元素实现会使用此模块中的 API，将该元素树转换为你屏幕上看到的像素。
 //!
-//! # Element Basics
+//! # 元素基础
 //!
-//! Elements are constructed by calling [`Render::render()`] on the root view of the window,
-//! which recursively constructs the element tree from the current state of the application,.
-//! These elements are then laid out by Taffy, and painted to the screen according to their own
-//! implementation of [`Element::paint()`]. Before the start of the next frame, the entire element
-//! tree and any callbacks they have registered with GPUI are dropped and the process repeats.
+//! 元素通过调用窗口根视图上的 [`Render::render()`] 来构造，它会根据应用程序的当前状态递归地构造元素树。随后，这些元素由 Taffy 进行布局，并根据它们各自对 [`Element::paint()`] 的实现绘制到屏幕上。在下一帧开始之前，整个元素树以及它们向 GPUI 注册的所有回调都会被丢弃，然后重复此过程。
 //!
-//! But some state is too simple and voluminous to store in every view that needs it, e.g.
-//! whether a hover has been started or not. For this, GPUI provides the [`Element::PrepaintState`], associated type.
+//! 但有些状态过于简单且数量庞大，无法存储在每个需要它的视图中，例如是否已开始悬停。为此，GPUI 提供了关联类型 [`Element::PrepaintState`]。
 //!
-//! # Implementing your own elements
+//! # 实现自己的元素
 //!
-//! Elements are intended to be the low level, imperative API to GPUI. They are responsible for upholding,
-//! or breaking, GPUI's features as they deem necessary. As an example, most GPUI elements are expected
-//! to stay in the bounds that their parent element gives them. But with [`Window::with_content_mask`],
-//! you can ignore this restriction and paint anywhere inside of the window's bounds. This is useful for overlays
-//! and popups and anything else that shows up 'on top' of other elements.
-//! With great power, comes great responsibility.
+//! 元素是 GPUI 的底层命令式 API。它们负责根据自身需要维护或突破 GPUI 的功能。例如，大多数 GPUI 元素都应保持在父元素给定的边界内。但使用 [`Window::with_content_mask`]，你可以忽略这一限制，在窗口边界内的任意位置绘制。这对于覆盖层、弹出层以及其他显示在其他元素“上层”的内容很有用。能力越大，责任越大。
 //!
-//! However, most of the time, you won't need to implement your own elements. GPUI provides a number of
-//! elements that should cover most common use cases out of the box and it's recommended that you use those
-//! to construct `components`, using the [`RenderOnce`] trait and the `#[derive(IntoElement)]` macro. Only implement
-//! elements when you need to take manual control of the layout and painting process, such as when using
-//! your own custom layout algorithm or rendering a code editor.
+//! 不过，大多数时候你不需要实现自己的元素。GPUI 提供了许多开箱即用的元素，应能覆盖大多数常见用例，推荐使用 [`RenderOnce`] trait 和 `#[derive(IntoElement)]` 宏来基于这些元素构造 `components`。只有在你需要手动控制布局和绘制过程时（例如使用自定义布局算法或渲染代码编辑器），才需要实现元素。
 
 #[cfg(any(feature = "inspector", debug_assertions))]
 use crate::InspectorElementPath;
@@ -46,32 +27,23 @@ use std::{
     sync::Arc,
 };
 
-/// Implemented by types that participate in laying out and painting the contents of a window.
-/// Elements form a tree and are laid out according to web-based layout rules, as implemented by Taffy.
-/// You can create custom elements by implementing this trait, see the module-level documentation
-/// for more details.
+/// 由参与布局和绘制窗口内容的类型实现。元素构成一棵树，并按照 Taffy 实现的基于 Web 的布局规则进行布局。你可以通过实现此 trait 来创建自定义元素，更多详情请参阅模块级文档。
 pub trait Element: 'static + Sized {
-    /// The type of state returned from [`Element::request_layout`]. A mutable reference to this state is subsequently
-    /// provided to [`Element::prepaint`] and [`Element::paint`].
+    /// 从 [`Element::request_layout`] 返回的状态类型。随后会将该状态的可变引用提供给 [`Element::prepaint`] 和 [`Element::paint`]。
     type RequestLayoutState: 'static;
 
-    /// The type of state returned from [`Element::prepaint`]. A mutable reference to this state is subsequently
-    /// provided to [`Element::paint`].
+    /// 从 [`Element::prepaint`] 返回的状态类型。随后会将该状态的可变引用提供给 [`Element::paint`]。
     type PrepaintState: 'static;
 
-    /// If this element has a unique identifier, return it here. This is used to track elements across frames, and
-    /// will cause a GlobalElementId to be passed to the request_layout, prepaint, and paint methods.
+    /// 如果此元素有唯一标识符，请在此返回。它用于跨帧跟踪元素，并会使 `GlobalElementId` 被传递给 `request_layout`、`prepaint` 和 `paint` 方法。
     ///
-    /// The global id can in turn be used to access state that's connected to an element with the same id across
-    /// frames. This id must be unique among children of the first containing element with an id.
+    /// 该全局 ID 又可用于访问跨帧与具有相同 id 的元素关联的状态。此 id 在第一个带 id 的包含元素的所有子元素中必须唯一。
     fn id(&self) -> Option<ElementId>;
 
-    /// Source location where this element was constructed, used to disambiguate elements in the
-    /// inspector and navigate to their source code.
+    /// 此元素被构造时的源码位置，用于在 inspector 中区分元素并导航到其源代码。
     fn source_location(&self) -> Option<&'static panic::Location<'static>>;
 
-    /// Before an element can be painted, we need to know where it's going to be and how big it is.
-    /// Use this method to request a layout from Taffy and initialize the element's state.
+    /// 在绘制元素之前，我们需要知道它将位于何处以及大小如何。使用此方法向 Taffy 请求布局，并初始化元素的状态。
     fn request_layout(
         &mut self,
         id: Option<&GlobalElementId>,
@@ -80,8 +52,7 @@ pub trait Element: 'static + Sized {
         cx: &mut App,
     ) -> (LayoutId, Self::RequestLayoutState);
 
-    /// After laying out an element, we need to commit its bounds to the current frame for hitbox
-    /// purposes. The state argument is the same state that was returned from [`Element::request_layout()`].
+    /// 完成元素布局后，我们需要将其边界提交到当前帧，用于命中测试。`state` 参数与 [`Element::request_layout()`] 返回的状态相同。
     fn prepaint(
         &mut self,
         id: Option<&GlobalElementId>,
@@ -92,8 +63,7 @@ pub trait Element: 'static + Sized {
         cx: &mut App,
     ) -> Self::PrepaintState;
 
-    /// Once layout has been completed, this method will be called to paint the element to the screen.
-    /// The state argument is the same state that was returned from [`Element::request_layout()`].
+    /// 布局完成后，将调用此方法将元素绘制到屏幕上。`state` 参数与 [`Element::request_layout()`] 返回的状态相同。
     fn paint(
         &mut self,
         id: Option<&GlobalElementId>,
@@ -105,31 +75,25 @@ pub trait Element: 'static + Sized {
         cx: &mut App,
     );
 
-    /// Returns the accessible role for this element, if any.
-    /// Elements that return `None` are not included in the accessibility tree.
+    /// 返回此元素的无障碍角色（如果有）。返回 `None` 的元素不会包含在无障碍树中。
     ///
-    /// Note: inclusion in accessibility tree requires non-`None` [`id`][Element::id].
+    /// 注意：要包含在无障碍树中，[`id`][Element::id] 必须为非 `None`。
     ///
-    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
+    /// 有关概览，请参阅[无障碍指南](https://gpui.rs/docs/app/accessibility/)。
     fn a11y_role(&self) -> Option<accesskit::Role> {
         None
     }
 
-    /// Write accessibility properties to the given node.
-    /// Called only when `a11y_role()` returns `Some`.
+    /// 将无障碍属性写入给定节点。仅在 `a11y_role()` 返回 `Some` 时调用。
     ///
-    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
+    /// 有关概览，请参阅[无障碍指南](https://gpui.rs/docs/app/accessibility/)。
     fn write_a11y_info(&self, _node: &mut accesskit::Node) {}
 
-    /// Add synthetic child nodes to an [`Element`] that has an
-    /// [`.id()`][Element::id] and a [`.role()`][Element::a11y_role].
+    /// 向具有 [`.id()`][Element::id] 和 [`.role()`][Element::a11y_role] 的 [`Element`] 添加合成子节点。
     ///
-    /// Some elements may want to inject accessibility nodes that do not
-    /// correspond to any GPUI element. For example, a custom text field element
-    /// may want to inject synthetic child nodes for the text content.
+    /// 有些元素可能希望注入不对应任何 GPUI 元素的无障碍节点。例如，自定义文本字段元素可能希望为文本内容注入合成子节点。
     ///
-    /// See [Synthetic children](https://gpui.rs/docs/app/accessibility/#synthetic-children) in
-    /// the accessibility guide for more detail.
+    /// 更多详情请参阅无障碍指南中的[合成子节点](https://gpui.rs/docs/app/accessibility/#synthetic-children)。
     fn a11y_synthetic_children(
         &mut self,
         _prepaint: &mut Self::PrepaintState,
@@ -137,7 +101,7 @@ pub trait Element: 'static + Sized {
     ) {
     }
 
-    /// Convert this element into a dynamically-typed [`AnyElement`].
+    /// 将此元素转换为动态类型的 [`AnyElement`]。
     fn into_any(self) -> AnyElement {
         AnyElement::new_please_call_into_any_to_avoid_double_box(self)
     }
@@ -151,16 +115,15 @@ impl<T: Element> IntoElement for T {
     }
 }
 
-/// Implemented by any type that can be converted into an element.
+/// 由任何可转换为元素的类型实现。
 pub trait IntoElement: Sized {
-    /// The specific type of element into which the implementing type is converted.
-    /// Useful for converting other types into elements automatically, like Strings
+    /// 实现类型所转换成的具体元素类型。用于将其他类型（如字符串）自动转换为元素。
     type Element: Element;
 
-    /// Convert self into a type that implements [`Element`].
+    /// 将自身转换为实现了 [`Element`] 的类型。
     fn into_element(self) -> Self::Element;
 
-    /// Convert self into a dynamically-typed [`AnyElement`].
+    /// 将自身转换为动态类型的 [`AnyElement`]。
     fn into_any_element(self) -> AnyElement {
         self.into_element().into_any()
     }
@@ -168,10 +131,9 @@ pub trait IntoElement: Sized {
 
 impl<T: IntoElement> FluentBuilder for T {}
 
-/// An object that can be drawn to the screen. This is the trait that distinguishes "views" from
-/// other entities. Views are `Entity`'s which `impl Render` and drawn to the screen.
+/// 可绘制到屏幕上的对象。此 trait 用于将“视图”与其他实体区分开来。视图是实现了 `Render` 并绘制到屏幕上的 `Entity`。
 pub trait Render: 'static + Sized {
-    /// Render this view into an element tree.
+    /// 将此视图渲染为元素树。
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement;
 }
 
@@ -181,25 +143,18 @@ impl Render for Empty {
     }
 }
 
-/// You can derive [`IntoElement`] on any type that implements this trait.
-/// It is used to construct reusable `components` out of plain data. Think of
-/// components as a recipe for a certain pattern of elements. RenderOnce allows
-/// you to invoke this pattern, without breaking the fluent builder pattern of
-/// the element APIs.
+/// 你可以在任何实现此 trait 的类型上派生 [`IntoElement`]。它用于从纯数据构造可复用的 `components`。可以把组件看作某种元素模式的配方。`RenderOnce` 允许你调用这种模式，而不会破坏元素 API 的流式构建器模式。
 pub trait RenderOnce: 'static {
-    /// Render this component into an element tree. Note that this method
-    /// takes ownership of self, as compared to [`Render::render()`] method
-    /// which takes a mutable reference.
+    /// 将此组件渲染为元素树。注意，此方法获取 `self` 的所有权，而 [`Render::render()`] 方法获取的是可变引用。
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement;
 }
 
-/// This is a helper trait to provide a uniform interface for constructing elements that
-/// can accept any number of any kind of child elements
+/// 这是一个辅助 trait，为构造可接受任意数量、任意类型子元素的元素提供统一接口。
 pub trait ParentElement {
-    /// Extend this element's children with the given child elements.
+    /// 使用给定的子元素扩展此元素的子元素。
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>);
 
-    /// Add a single child element to this element.
+    /// 向此元素添加单个子元素。
     fn child(mut self, child: impl IntoElement) -> Self
     where
         Self: Sized,
@@ -208,7 +163,7 @@ pub trait ParentElement {
         self
     }
 
-    /// Add multiple child elements to this element.
+    /// 向此元素添加多个子元素。
     fn children(mut self, children: impl IntoIterator<Item = impl IntoElement>) -> Self
     where
         Self: Sized,
@@ -218,13 +173,9 @@ pub trait ParentElement {
     }
 }
 
-/// A globally unique identifier for an element, used to track state across frames.
+/// 元素的全局唯一标识符，用于跨帧跟踪状态。
 ///
-/// The hash of the id path is computed once, when the id is built. Every
-/// element with an id is looked up in the element-state maps of two frames
-/// and recorded as accessed on every frame it is drawn, and each of those
-/// hashes the whole path — every ancestor's id, string names byte by byte —
-/// so on a deep tree the hashing alone was a visible share of a frame.
+/// ID 路径的哈希在构建 ID 时计算一次。每个带 id 的元素都会在两帧的元素状态映射中查找，并在其被绘制的每一帧记录为已访问，而每次查找都会对整个路径进行哈希——每个祖先的 id，以及字符串名称的逐字节内容——因此在较深的树上，仅哈希计算就占据了帧耗时的可观部分。
 #[derive(Clone, Debug)]
 pub struct GlobalElementId {
     ids: Arc<[ElementId]>,
@@ -327,9 +278,9 @@ trait ElementObject {
     ) -> Size<Pixels>;
 }
 
-/// A wrapper around an implementer of [`Element`] that allows it to be drawn in a window.
+/// 对 [`Element`] 实现者的包装，使其能够在窗口中绘制。
 pub struct Drawable<E: Element> {
-    /// The drawn element.
+    /// 被绘制的元素。
     pub element: E,
     phase: ElementDrawPhase<E::RequestLayoutState, E::PrepaintState>,
 }
@@ -362,7 +313,7 @@ enum ElementDrawPhase<RequestLayoutState, PrepaintState> {
     Painted,
 }
 
-/// A wrapper around an implementer of [`Element`] that allows it to be drawn in a window.
+/// 对 [`Element`] 实现者的包装，使其能够在窗口中绘制。
 impl<E: Element> Drawable<E> {
     pub(crate) fn new(element: E) -> Self {
         Drawable {
@@ -661,7 +612,7 @@ where
     }
 }
 
-/// A dynamically typed element that can be used to store any element type.
+/// 动态类型的元素，可用于存储任意元素类型。
 pub struct AnyElement(ArenaBox<dyn ElementObject>);
 
 impl AnyElement {
@@ -680,19 +631,17 @@ impl AnyElement {
         AnyElement(element)
     }
 
-    /// Attempt to downcast a reference to the boxed element to a specific type.
+    /// 尝试将装箱元素的引用向下转换为特定类型。
     pub fn downcast_mut<T: 'static>(&mut self) -> Option<&mut T> {
         self.0.inner_element().downcast_mut::<T>()
     }
 
-    /// Request the layout ID of the element stored in this `AnyElement`.
-    /// Used for laying out child elements in a parent element.
+    /// 请求存储在此 `AnyElement` 中的元素的布局 ID。用于在父元素中布局子元素。
     pub fn request_layout(&mut self, window: &mut Window, cx: &mut App) -> LayoutId {
         self.0.request_layout(window, cx)
     }
 
-    /// Prepares the element to be painted by storing its bounds, giving it a chance to draw hitboxes and
-    /// request autoscroll before the final paint pass is confirmed.
+    /// 通过存储其边界来为绘制准备元素，使其有机会在最终绘制阶段确认之前绘制命中框并请求自动滚动。
     pub fn prepaint(&mut self, window: &mut Window, cx: &mut App) -> Option<FocusHandle> {
         let focus_assigned = window.next_frame.focus.is_some();
 
@@ -705,12 +654,12 @@ impl AnyElement {
         None
     }
 
-    /// Paints the element stored in this `AnyElement`.
+    /// 绘制存储在此 `AnyElement` 中的元素。
     pub fn paint(&mut self, window: &mut Window, cx: &mut App) {
         self.0.paint(window, cx);
     }
 
-    /// Performs layout for this element within the given available space and returns its size.
+    /// 在给定的可用空间内为此元素执行布局，并返回其大小。
     pub fn layout_as_root(
         &mut self,
         available_space: Size<AvailableSpace>,
@@ -720,8 +669,7 @@ impl AnyElement {
         self.0.layout_as_root(available_space, window, cx)
     }
 
-    /// Prepaints this element at the given absolute origin.
-    /// If any element in the subtree beneath this element is focused, its FocusHandle is returned.
+    /// 在给定的绝对原点处预绘制此元素。如果此元素下方子树中的任何元素处于焦点状态，则返回其 `FocusHandle`。
     pub fn prepaint_at(
         &mut self,
         origin: Point<Pixels>,
@@ -731,8 +679,7 @@ impl AnyElement {
         window.with_absolute_element_offset(origin, |window| self.prepaint(window, cx))
     }
 
-    /// Performs layout on this element in the available space, then prepaints it at the given absolute origin.
-    /// If any element in the subtree beneath this element is focused, its FocusHandle is returned.
+    /// 在可用空间中对此元素执行布局，然后在给定的绝对原点处预绘制它。如果此元素下方子树中的任何元素处于焦点状态，则返回其 `FocusHandle`。
     pub fn prepaint_as_root(
         &mut self,
         origin: Point<Pixels>,
@@ -798,7 +745,7 @@ impl Element for AnyElement {
     }
 }
 
-/// The empty element, which renders nothing.
+/// 空元素，不渲染任何内容。
 pub struct Empty;
 
 impl Element for Empty {

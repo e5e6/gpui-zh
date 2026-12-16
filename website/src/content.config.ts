@@ -29,6 +29,22 @@ const gpuiDocs = defineCollection({
         const source = await readFile(join(examplesRoot, example), "utf8");
         hash.update(JSON.stringify([example, source]));
       }
+      // Rendered Markdown also depends on the docs processor and its plugins,
+      // not only on the Markdown source. Include them so changes to the
+      // renderer invalidate Astro's cached chapter HTML.
+      for (const modulePath of [
+        "../astro.config.mjs",
+        "./lib/example-gallery.mjs",
+        "./lib/gpui-docs.mjs",
+        "./lib/rehype-heading-permalinks.mjs",
+        "./lib/site.mjs",
+      ]) {
+        const source = await readFile(
+          new URL(modulePath, import.meta.url),
+          "utf8",
+        );
+        hash.update(JSON.stringify([modulePath, source]));
+      }
       const examplesDigest = hash.digest("hex");
       await chapters.load({
         ...context,

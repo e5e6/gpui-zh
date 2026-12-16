@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"derive":["Refineable"],"struct":["Cascade","CascadeSlot"],"trait":["IsEmpty","Refineable"]};

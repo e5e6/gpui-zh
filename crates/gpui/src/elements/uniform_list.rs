@@ -1,8 +1,4 @@
-//! A scrollable list of elements with uniform height, optimized for large lists.
-//! Rather than use the full taffy layout system, uniform_list simply measures
-//! the first element and then lays out all remaining elements in a line based on that
-//! measurement. This is much faster than the full layout system, but only works for
-//! elements with uniform height.
+//! 具有统一高度的可滚动元素列表，针对大列表进行了优化。`uniform_list` 不使用完整的 taffy 布局系统，而是只测量第一个元素，然后根据该测量结果将剩余所有元素排成一行。这比完整布局系统快得多，但只适用于高度统一的元素。
 
 use crate::{
     AnyElement, App, AvailableSpace, Bounds, ContentMask, Element, ElementId, Entity,
@@ -15,9 +11,7 @@ use std::{cell::RefCell, cmp, ops::Range, rc::Rc};
 
 use super::ListHorizontalSizingBehavior;
 
-/// uniform_list provides lazy rendering for a set of items that are of uniform height.
-/// When rendered into a container with overflow-y: hidden and a fixed (or max) height,
-/// uniform_list will only render the visible subset of items.
+/// `uniform_list` 为一组高度统一的项提供惰性渲染。当渲染到 `overflow-y: hidden` 且具有固定（或最大）高度的容器中时，`uniform_list` 只会渲染可见项的子集。
 #[track_caller]
 pub fn uniform_list<R>(
     id: impl Into<ElementId>,
@@ -54,7 +48,7 @@ where
     }
 }
 
-/// A list element for efficiently laying out and displaying a list of uniform-height elements.
+/// 用于高效布局和显示统一高度元素列表的列表元素。
 pub struct UniformList {
     item_count: usize,
     item_to_measure_index: usize,
@@ -68,44 +62,40 @@ pub struct UniformList {
     horizontal_sizing_behavior: ListHorizontalSizingBehavior,
 }
 
-/// Frame state used by the [UniformList].
+/// [UniformList] 使用的帧状态。
 pub struct UniformListFrameState {
     items: SmallVec<[AnyElement; 32]>,
     decorations: SmallVec<[AnyElement; 2]>,
 }
 
-/// A handle for controlling the scroll position of a uniform list.
-/// This should be stored in your view and passed to the uniform_list on each frame.
+/// 用于控制统一列表滚动位置的句柄。
+/// 应将其存储在视图中，并在每一帧传递给 `uniform_list`。
 #[derive(Clone, Debug, Default)]
 pub struct UniformListScrollHandle(pub Rc<RefCell<UniformListScrollState>>);
 
-/// Where to place the element scrolled to.
+/// 将滚动到的元素放置在哪里。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScrollStrategy {
-    /// Place the element at the top of the list's viewport.
+    /// 将元素放在列表视口的顶部。
     Top,
-    /// Attempt to place the element in the middle of the list's viewport.
-    /// May not be possible if there's not enough list items above the item scrolled to:
-    /// in this case, the element will be placed at the closest possible position.
+    /// 尝试将元素放在列表视口的中间。如果滚动到的项上方没有足够的列表项，则可能无法做到；在这种情况下，元素会被放置在尽可能接近的位置。
     Center,
-    /// Attempt to place the element at the bottom of the list's viewport.
-    /// May not be possible if there's not enough list items above the item scrolled to:
-    /// in this case, the element will be placed at the closest possible position.
+    /// 尝试将元素放在列表视口的底部。如果滚动到的项上方没有足够的列表项，则可能无法做到；在这种情况下，元素会被放置在尽可能接近的位置。
     Bottom,
-    /// If the element is not visible attempt to place it at:
-    /// - The top of the list's viewport if the target element is above currently visible elements.
-    /// - The bottom of the list's viewport if the target element is above currently visible elements.
+    /// 如果元素不可见，则尝试将其放置在：
+    /// - 如果目标元素位于当前可见元素上方，则放在列表视口的顶部。
+    /// - 如果目标元素位于当前可见元素上方，则放在列表视口的底部。
     Nearest,
 }
 
 #[derive(Clone, Copy, Debug)]
 #[allow(missing_docs)]
 pub struct DeferredScrollToItem {
-    /// The item index to scroll to
+    /// 要滚动到的项索引。
     pub item_index: usize,
-    /// The scroll strategy to use
+    /// 要使用的滚动策略。
     pub strategy: ScrollStrategy,
-    /// The offset in number of items
+    /// 以项数为单位的偏移量。
     pub offset: usize,
     pub scroll_strict: bool,
 }
@@ -115,24 +105,23 @@ pub struct DeferredScrollToItem {
 pub struct UniformListScrollState {
     pub base_handle: ScrollHandle,
     pub deferred_scroll_to_item: Option<DeferredScrollToItem>,
-    /// Size of the item, captured during last layout.
+    /// 在上次布局期间捕获的项大小。
     pub last_item_size: Option<ItemSize>,
-    /// Whether the list was vertically flipped during last layout.
+    /// 上次布局期间列表是否被垂直翻转。
     pub y_flipped: bool,
 }
 
 #[derive(Copy, Clone, Debug, Default)]
-/// The size of the item and its contents.
+/// 项及其内容的大小。
 pub struct ItemSize {
-    /// The size of the item.
+    /// 项的大小。
     pub item: Size<Pixels>,
-    /// The size of the item's contents, which may be larger than the item itself,
-    /// if the item was bounded by a parent element.
+    /// 项内容的大小；如果项受到父元素的约束，该大小可能大于项本身。
     pub contents: Size<Pixels>,
 }
 
 impl UniformListScrollHandle {
-    /// Create a new scroll handle to bind to a uniform list.
+    /// 创建一个新的滚动句柄，用于绑定到统一列表。
     pub fn new() -> Self {
         Self(Rc::new(RefCell::new(UniformListScrollState {
             base_handle: ScrollHandle::new(),
@@ -142,11 +131,9 @@ impl UniformListScrollHandle {
         })))
     }
 
-    /// Scroll the list so that the given item index is visible.
+    /// 滚动列表，使给定索引的项可见。
     ///
-    /// This uses non-strict scrolling: if the item is already fully visible, no scrolling occurs.
-    /// If the item is out of view, it scrolls the minimum amount to bring it into view according
-    /// to the strategy.
+    /// 这使用非严格滚动：如果该项已完全可见，则不会滚动。如果该项在视图之外，则根据策略滚动最小距离使其进入视图。
     pub fn scroll_to_item(&self, ix: usize, strategy: ScrollStrategy) {
         self.0.borrow_mut().deferred_scroll_to_item = Some(DeferredScrollToItem {
             item_index: ix,
@@ -156,10 +143,9 @@ impl UniformListScrollHandle {
         });
     }
 
-    /// Scroll the list so that the given item index is at scroll strategy position.
+    /// 滚动列表，使给定索引的项处于滚动策略指定的位置。
     ///
-    /// This uses strict scrolling: the item will always be scrolled to match the strategy position,
-    /// even if it's already visible. Use this when you need precise positioning.
+    /// 这使用严格滚动：即使该项已可见，也始终会滚动以匹配策略位置。当你需要精确定位时使用此方法。
     pub fn scroll_to_item_strict(&self, ix: usize, strategy: ScrollStrategy) {
         self.0.borrow_mut().deferred_scroll_to_item = Some(DeferredScrollToItem {
             item_index: ix,
@@ -169,16 +155,14 @@ impl UniformListScrollHandle {
         });
     }
 
-    /// Scroll the list to the given item index with an offset in number of items.
+    /// 将列表滚动到给定索引的项，并以项数为单位应用偏移。
     ///
-    /// This uses non-strict scrolling: if the item is already visible within the offset region,
-    /// no scrolling occurs.
+    /// 这使用非严格滚动：如果该项在偏移区域内已经可见，则不会滚动。
     ///
-    /// The offset parameter shrinks the effective viewport by the specified number of items
-    /// from the corresponding edge, then applies the scroll strategy within that reduced viewport:
-    /// - `ScrollStrategy::Top`: Shrinks from top, positions item at the new top
-    /// - `ScrollStrategy::Center`: Shrinks from top, centers item in the reduced viewport
-    /// - `ScrollStrategy::Bottom`: Shrinks from bottom, positions item at the new bottom
+    /// `offset` 参数从对应边缘按指定项数缩小有效视口，然后在该缩小后的视口内应用滚动策略：
+    /// - `ScrollStrategy::Top`：从顶部缩小，将项定位在新的顶部
+    /// - `ScrollStrategy::Center`：从顶部缩小，将项在缩小后的视口中居中
+    /// - `ScrollStrategy::Bottom`：从底部缩小，将项定位在新的底部
     pub fn scroll_to_item_with_offset(&self, ix: usize, strategy: ScrollStrategy, offset: usize) {
         self.0.borrow_mut().deferred_scroll_to_item = Some(DeferredScrollToItem {
             item_index: ix,
@@ -188,16 +172,14 @@ impl UniformListScrollHandle {
         });
     }
 
-    /// Scroll the list so that the given item index is at the exact scroll strategy position with an offset.
+    /// 滚动列表，使给定索引的项在应用偏移后处于滚动策略指定的确切位置。
     ///
-    /// This uses strict scrolling: the item will always be scrolled to match the strategy position,
-    /// even if it's already visible.
+    /// 这使用严格滚动：即使该项已可见，也始终会滚动以匹配策略位置。
     ///
-    /// The offset parameter shrinks the effective viewport by the specified number of items
-    /// from the corresponding edge, then applies the scroll strategy within that reduced viewport:
-    /// - `ScrollStrategy::Top`: Shrinks from top, positions item at the new top
-    /// - `ScrollStrategy::Center`: Shrinks from top, centers item in the reduced viewport
-    /// - `ScrollStrategy::Bottom`: Shrinks from bottom, positions item at the new bottom
+    /// `offset` 参数从对应边缘按指定项数缩小有效视口，然后在该缩小后的视口内应用滚动策略：
+    /// - `ScrollStrategy::Top`：从顶部缩小，将项定位在新的顶部
+    /// - `ScrollStrategy::Center`：从顶部缩小，将项在缩小后的视口中居中
+    /// - `ScrollStrategy::Bottom`：从底部缩小，将项定位在新的底部
     pub fn scroll_to_item_strict_with_offset(
         &self,
         ix: usize,
@@ -212,12 +194,12 @@ impl UniformListScrollHandle {
         });
     }
 
-    /// Check if the list is flipped vertically.
+    /// 检查列表是否已垂直翻转。
     pub fn y_flipped(&self) -> bool {
         self.0.borrow().y_flipped
     }
 
-    /// Get the index of the topmost visible child.
+    /// 获取最顶部可见子元素的索引。
     #[cfg(any(test, feature = "test-support"))]
     pub fn logical_scroll_top_index(&self) -> usize {
         let this = self.0.borrow();
@@ -227,7 +209,7 @@ impl UniformListScrollHandle {
             .unwrap_or_else(|| this.base_handle.logical_scroll_top().0)
     }
 
-    /// Checks if the list can be scrolled vertically.
+    /// 检查列表是否可以垂直滚动。
     pub fn is_scrollable(&self) -> bool {
         if let Some(size) = self.0.borrow().last_item_size {
             size.contents.height > size.item.height
@@ -236,8 +218,7 @@ impl UniformListScrollHandle {
         }
     }
 
-    /// Whether the list is scrolled to the end, or `None` if the list is
-    /// not scrollable.
+    /// 列表是否已滚动到底部；如果列表不可滚动，则返回 `None`。
     pub fn is_scrolled_to_end(&self) -> Option<bool> {
         let state = self.0.borrow();
         let max_offset = state.base_handle.max_offset();
@@ -248,7 +229,7 @@ impl UniformListScrollHandle {
         Some(-offset.y >= max_offset.y)
     }
 
-    /// Scroll to the bottom of the list.
+    /// 滚动到列表底部。
     pub fn scroll_to_bottom(&self) {
         self.scroll_to_item(usize::MAX, ScrollStrategy::Bottom);
     }
@@ -571,11 +552,9 @@ impl Element for UniformList {
     }
 }
 
-/// A decoration for a [`UniformList`]. This can be used for various things,
-/// such as rendering indent guides, or other visual effects.
+/// 用于 [`UniformList`] 的装饰。它可用于各种用途，例如渲染缩进参考线或其他视觉效果。
 pub trait UniformListDecoration {
-    /// Compute the decoration element, given the visible range of list items,
-    /// the bounds of the list, and the height of each item.
+    /// 给定列表项的可见范围、列表边界以及每个项的高度，计算装饰元素。
     fn compute(
         &self,
         visible_range: Range<usize>,
@@ -614,21 +593,19 @@ impl<T: UniformListDecoration + 'static> UniformListDecoration for Entity<T> {
 }
 
 impl UniformList {
-    /// Selects a specific list item for measurement.
+    /// 选择用于测量的特定列表项。
     pub fn with_width_from_item(mut self, item_index: Option<usize>) -> Self {
         self.item_to_measure_index = item_index.unwrap_or(0);
         self
     }
 
-    /// Sets the sizing behavior, similar to the `List` element.
+    /// 设置尺寸计算行为，类似于 `List` 元素。
     pub fn with_sizing_behavior(mut self, behavior: ListSizingBehavior) -> Self {
         self.sizing_behavior = behavior;
         self
     }
 
-    /// Sets the horizontal sizing behavior, controlling the way list items laid out horizontally.
-    /// With [`ListHorizontalSizingBehavior::Unconstrained`] behavior, every item and the list itself will
-    /// have the size of the widest item and lay out pushing the `end_slot` to the right end.
+    /// 设置水平尺寸计算行为，控制列表项的水平布局方式。使用 [`ListHorizontalSizingBehavior::Unconstrained`] 行为时，每个项以及列表本身都将具有最宽项的尺寸，并在布局时将 `end_slot` 推到右端。
     pub fn with_horizontal_sizing_behavior(
         mut self,
         behavior: ListHorizontalSizingBehavior,
@@ -645,7 +622,7 @@ impl UniformList {
         self
     }
 
-    /// Adds a decoration element to the list.
+    /// 向列表添加装饰元素。
     pub fn with_decoration(mut self, decoration: impl UniformListDecoration + 'static) -> Self {
         self.decorations.push(Box::new(decoration));
         self
@@ -675,14 +652,14 @@ impl UniformList {
         item_to_measure.layout_as_root(available_space, window, cx)
     }
 
-    /// Track and render scroll state of this list with reference to the given scroll handle.
+    /// 使用给定的滚动句柄跟踪并渲染此列表的滚动状态。
     pub fn track_scroll(mut self, handle: &UniformListScrollHandle) -> Self {
         self.interactivity.tracked_scroll_handle = Some(handle.0.borrow().base_handle.clone());
         self.scroll_handle = Some(handle.clone());
         self
     }
 
-    /// Sets whether the list is flipped vertically, such that item 0 appears at the bottom.
+    /// 设置列表是否垂直翻转，使索引为 0 的项显示在底部。
     pub fn y_flipped(self, y_flipped: bool) -> Self {
         if let Some(ref scroll_handle) = self.scroll_handle {
             let mut scroll_state = scroll_handle.0.borrow_mut();

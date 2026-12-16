@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CanvasFontFallback"],"fn":["classify_canvas_fallback"],"struct":["CanvasFallback"]};

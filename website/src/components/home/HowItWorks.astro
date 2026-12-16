@@ -2,6 +2,7 @@
 import Eyebrow from "@/components/Eyebrow.astro";
 import Section from "@/components/Section.astro";
 import TextLink from "@/components/TextLink.astro";
+import { withBase } from "@/lib/site.mjs";
 import CodeExample from "./CodeExample.astro";
 import CodePanel from "./CodePanel.astro";
 import ContentWidth from "./ContentWidth.astro";
@@ -72,7 +73,7 @@ const layoutCss = `.card {
           element tree when a view redraws and renders it directly on the GPU,
           without Virtual DOM diffing.
         </p>
-        <TextLink href="/docs/concepts/views-elements/"
+        <TextLink href={withBase("/docs/concepts/views-elements/")}
           >Views and Elements &rarr;</TextLink
         >
       </ContentWidth>
@@ -88,7 +89,8 @@ const layoutCss = `.card {
           Flexbox layout alongside spacing, colors, borders, and hover states,
           written as Rust method calls that read like Tailwind classes.
         </p>
-        <TextLink href="/docs/concepts/views-elements/#style-a-div"
+        <TextLink
+          href={withBase("/docs/concepts/views-elements/#style-a-div")}
           >Layout and styling &rarr;</TextLink
         >
       </ContentWidth>
@@ -108,7 +110,7 @@ const layoutCss = `.card {
           <code>cx.listener</code> gives the handler mutable access to the counter,
           and <code>cx.notify()</code> tells GPUI the view needs to redraw.
         </p>
-        <TextLink href="/docs/concepts/entities/"
+        <TextLink href={withBase("/docs/concepts/entities/")}
           >Views and State &rarr;</TextLink
         >
       </ContentWidth>

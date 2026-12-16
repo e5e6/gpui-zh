@@ -1,36 +1,36 @@
 ---
-title: Community
-description: Meet GPUI developers, find community projects, and learn how to contribute.
+title: 社区
+description: 认识 GPUI 开发者，发现社区项目，并了解如何参与贡献。
 ---
 
-# Community
+# 社区
 
-## Get help {#get-help}
+## 获取帮助 {#get-help}
 
-- Ask questions or share what you’re building in [#gpui on the Zed Discord](https://discord.com/invite/zedindustries).
-- Use [Zed’s GitHub Discussions](https://github.com/zed-industries/zed/discussions) for longer questions, ideas, or project write-ups.
+- 在 [Zed Discord 的 #gpui 频道](https://discord.com/invite/zedindustries)提问，或分享你正在构建的内容。
+- 较长的提问、想法或项目介绍，请使用 [Zed 的 GitHub Discussions](https://github.com/zed-industries/zed/discussions)。
 
-Please follow the [Zed Code of Conduct](https://zed.dev/code-of-conduct).
+请遵守 [Zed 行为准则](https://zed.dev/code-of-conduct)。
 
-## Report bugs and contribute {#contribute}
+## 报告问题与参与贡献 {#contribute}
 
-Report bugs in the [GPUI issue tracker](https://github.com/zed-industries/gpui/issues). The [contributing guide](/docs/contributing/) explains what to include in a bug report, how to propose a change, and how to edit the docs.
+在 [GPUI issue 跟踪器](https://github.com/zed-industries/gpui/issues)报告问题。[贡献指南](/docs/contributing/)说明了问题报告中应包含哪些内容、如何提出变更，以及如何编辑文档。
 
-## Find and share projects {#projects}
+## 发现与分享项目 {#projects}
 
-Browse apps and libraries in [awesome-gpui](https://github.com/zed-industries/awesome-gpui), or [add your own](https://github.com/zed-industries/awesome-gpui/blob/main/CONTRIBUTING.md). If you’re using GPUI in production, tell us how it’s going at [hi@zed.dev](mailto:hi@zed.dev).
+在 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) 中浏览应用和库，或[添加你自己的项目](https://github.com/zed-industries/awesome-gpui/blob/main/CONTRIBUTING.md)。如果你在生产环境中使用 GPUI，欢迎通过 [hi@zed.dev](mailto:hi@zed.dev) 告诉我们进展。
 
-## Talks and podcasts {#talks-title}
+## 演讲与播客 {#talks-title}
 
-- [Rendering at 1 million pixels / millisecond with GPUI](https://www.youtube.com/watch?v=sheIOOf-xRo)  
-  Conrad Irwin at EuroRust 2025.  
-  The story from Atom and Electron to rewriting Zed on the GPU in Rust.
-- [Why Aren’t We GUI Yet?](https://www.youtube.com/watch?v=rpEU9DNbXA4)  
-  Mikayla Maki for the Rust Foundation.  
-  A five-minute tour of elements, entities, contexts, and GPUI’s async executor.
-- [Bringing Delta to the web with GPUI](https://www.youtube.com/watch?v=Tjtth4qn5xc)  
-  Cameron McLoughlin at Ubuntu Summit.  
-  Compiling GPUI to WebAssembly, WebGPU rendering, touch scrolling, and mobile IME.
-- [I’m Using GPUI For Everything](https://www.youtube.com/watch?v=SdJXHYuRr48)  
-  Scott Tolinski and Wes Bos on Syntax.  
-  Building fast, lightweight desktop apps in GPUI from a React developer’s perspective.
+- [用 GPUI 实现每毫秒渲染 100 万像素](https://www.youtube.com/watch?v=sheIOOf-xRo)  
+  Conrad Irwin，EuroRust 2025。  
+  从 Atom 和 Electron 到用 Rust 在 GPU 上重写 Zed 的故事。
+- [为什么我们还没有 GUI？](https://www.youtube.com/watch?v=rpEU9DNbXA4)  
+  Mikayla Maki，代表 Rust Foundation。  
+  用五分钟了解元素、实体、上下文和 GPUI 的异步执行器。
+- [用 GPUI 将 Delta 带入 Web](https://www.youtube.com/watch?v=Tjtth4qn5xc)  
+  Cameron McLoughlin，Ubuntu Summit。  
+  将 GPUI 编译到 WebAssembly、WebGPU 渲染、触摸滚动和移动端输入法。
+- [我用 GPUI 做所有事](https://www.youtube.com/watch?v=SdJXHYuRr48)  
+  Scott Tolinski 与 Wes Bos，Syntax 播客。  
+  从 React 开发者的视角，用 GPUI 构建快速、轻量的桌面应用。

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["OperatingSystem","PlatformTarget"],"struct":["PlatformInfo"]};

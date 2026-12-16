@@ -82,7 +82,7 @@ impl<T: Future> FutureExt for T {
 }
 
 #[pin_project::pin_project]
-pub struct WithTimeout<T> {
+pub(crate) struct WithTimeout<T> {
     #[pin]
     future: T,
     #[pin]

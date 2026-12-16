@@ -8,13 +8,12 @@ use crate::{
     point, px,
 };
 
-/// The state that the anchored element element uses to track its children.
+/// 锚定元素用于跟踪其子元素的状态。
 pub struct AnchoredState {
     child_layout_ids: SmallVec<[LayoutId; 4]>,
 }
 
-/// An anchored element that can be used to display UI that
-/// will avoid overflowing the window bounds.
+/// 一种锚定元素，可用于显示不会溢出窗口边界的 UI。
 pub struct Anchored {
     children: SmallVec<[AnyElement; 2]>,
     anchor: Anchor,
@@ -34,8 +33,7 @@ enum Placement {
     },
 }
 
-/// anchored gives you an element that will avoid overflowing the window bounds.
-/// Its children should have no margin to avoid measurement issues.
+/// `anchored` 为你提供一个可避免溢出窗口边界的元素。其子元素不应设置外边距，以避免测量问题。
 pub fn anchored() -> Anchored {
     Anchored {
         children: SmallVec::new(),
@@ -48,55 +46,45 @@ pub fn anchored() -> Anchored {
 }
 
 impl Anchored {
-    /// Sets which corner of the anchored element should be anchored to the current position.
+    /// 设置锚定元素的哪个角应锚定到当前位置。
     pub fn anchor(mut self, anchor: Anchor) -> Self {
         self.anchor = anchor;
         self
     }
 
-    /// Sets the position in window coordinates
-    /// (otherwise the location the anchored element is rendered is used)
+    /// 设置窗口坐标系中的位置（否则将使用锚定元素的渲染位置）。
     pub fn position(mut self, anchor: Point<Pixels>) -> Self {
         self.placement = Placement::At(anchor);
         self
     }
 
-    /// Places the element next to `target`, with the element's [`Anchored::anchor`] corner
-    /// on `corner` of `target`. For example, a submenu puts its top-left corner on its row's
-    /// top-right corner. Use this instead of [`Anchored::position`].
+    /// 将元素放置在 `target` 旁边，使元素的 [`Anchored::anchor`] 角位于 `target` 的 `corner` 上。例如，子菜单将其左上角放在其行的右上角。请使用此方法代替 [`Anchored::position`]。
     ///
-    /// If the element doesn't fit in the window, it moves to the other side of `target`, as
-    /// long as that side fits better. A submenu moves from the right of its row to the left,
-    /// and a dropdown moves from below its button to above. The offset flips with it.
-    /// [`AnchoredFitMode::SwitchAnchor`] has no effect here.
+    /// 如果元素无法放入窗口，只要另一侧更合适，它就会移动到 `target` 的另一侧。子菜单会从其行的右侧移到左侧，下拉菜单会从其按钮下方移到上方。偏移量也会随之翻转。[`AnchoredFitMode::SwitchAnchor`] 在此处不起作用。
     pub fn attach(mut self, target: Bounds<Pixels>, corner: Anchor) -> Self {
         self.placement = Placement::Attached { target, corner };
         self
     }
 
-    /// Offset the final position by this amount.
-    /// Useful when you want to anchor to an element but offset from it, such as in PopoverMenu.
+    /// 将最终位置偏移此数值。当你希望锚定到某个元素但又与其保持偏移时很有用，例如在 `PopoverMenu` 中。
     pub fn offset(mut self, offset: Point<Pixels>) -> Self {
         self.offset = Some(offset);
         self
     }
 
-    /// Sets the position mode for this anchored element. Local will have this
-    /// interpret its [`Anchored::position`] or [`Anchored::attach`] target as
-    /// relative to the parent element. While Window will have it interpret the
-    /// position as relative to the window.
+    /// 设置此锚定元素的位置模式。`Local` 会将其 [`Anchored::position`] 或 [`Anchored::attach`] 目标解释为相对于父元素。而 `Window` 会将其位置解释为相对于窗口。
     pub fn position_mode(mut self, mode: AnchoredPositionMode) -> Self {
         self.position_mode = mode;
         self
     }
 
-    /// Snap to window edge instead of switching anchor corner when an overflow would occur.
+    /// 发生溢出时吸附到窗口边缘，而不是切换锚定角。
     pub fn snap_to_window(mut self) -> Self {
         self.fit_mode = AnchoredFitMode::SnapToWindow;
         self
     }
 
-    /// Snap to window edge and leave some margins.
+    /// 吸附到窗口边缘并保留一些边距。
     pub fn snap_to_window_with_margin(mut self, edges: impl Into<Edges<Pixels>>) -> Self {
         self.fit_mode = AnchoredFitMode::SnapToWindowWithMargin(edges.into());
         self
@@ -324,23 +312,23 @@ fn side_along(anchor: Anchor, axis: Axis) -> Ordering {
     }
 }
 
-/// Which algorithm to use when fitting the anchored element to be inside the window.
+/// 将锚定元素适配到窗口内部时使用的算法。
 #[derive(Copy, Clone, PartialEq)]
 pub enum AnchoredFitMode {
-    /// Snap the anchored element to the window edge.
+    /// 将锚定元素吸附到窗口边缘。
     SnapToWindow,
-    /// Snap to window edge and leave some margins.
+    /// 吸附到窗口边缘并保留一些边距。
     SnapToWindowWithMargin(Edges<Pixels>),
-    /// Switch which corner anchor this anchored element is attached to.
+    /// 切换此锚定元素所依附的锚点角。
     SwitchAnchor,
 }
 
-/// Which algorithm to use when positioning the anchored element.
+/// 定位锚定元素时使用的算法。
 #[derive(Copy, Clone, PartialEq)]
 pub enum AnchoredPositionMode {
-    /// Position the anchored element relative to the window.
+    /// 将锚定元素相对于窗口定位。
     Window,
-    /// Position the anchored element relative to its parent.
+    /// 将锚定元素相对于其父元素定位。
     Local,
 }
 

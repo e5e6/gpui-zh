@@ -389,7 +389,7 @@ pub fn derive_refineable(input: TokenStream) -> TokenStream {
     }
 
     let r#gen = quote! {
-        /// A refinable version of [`#ident`], see that documentation for details.
+        #[doc = concat!("[`", stringify!(#ident), "`] 的可细化版本，详情参见该文档。")]
         #[derive(Clone)]
         #derive_stream
         pub struct #refinement_ident #impl_generics {

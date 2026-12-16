@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BackGesturePhase","ScrollPhysics"],"struct":["BackGestureEvent","GestureKinds","GestureTuning","LongPressEvent","NullPlatformGestures","OngoingScroll","TouchDragEvent"],"trait":["PlatformGestures"]};

@@ -1,7 +1,7 @@
-mod app_menu;
-mod keyboard;
-mod keystroke;
-mod platform_info;
+pub mod app_menu;
+pub mod keyboard;
+pub mod keystroke;
+pub mod platform_info;
 
 #[cfg(all(target_os = "linux", feature = "wayland"))]
 #[expect(missing_docs)]
@@ -82,8 +82,11 @@ use std::{
 use strum::EnumIter;
 use uuid::Uuid;
 
+#[doc(hidden)]
 pub use app_menu::*;
+#[doc(hidden)]
 pub use keyboard::*;
+#[doc(hidden)]
 pub use keystroke::*;
 
 /// Whether the platform is presenting a window's frames.
@@ -388,6 +391,7 @@ bitflags::bitflags! {
     }
 }
 
+#[doc(hidden)]
 pub use platform_info::{OperatingSystem, PlatformInfo, PlatformTarget};
 
 #[expect(missing_docs)]
@@ -404,7 +408,7 @@ pub trait Platform: 'static {
     /// Switches a capable platform between headless and windowed modes. See
     /// [`App::request_windowing`].
     /// Sets the windowing mode the platform starts in. Called before `run`. See
-    /// [`Application::with_windowing`].
+    /// [`app::Application::with_windowing`].
     fn set_initial_windowing(&self, _request: WindowingRequest) {}
     fn request_windowing(&self, _request: WindowingRequest) -> Task<anyhow::Result<()>> {
         Task::ready(Err(anyhow::anyhow!(
@@ -521,7 +525,7 @@ pub trait Platform: 'static {
 
     /// The platform's gesture recognition services, if it provides any
     /// beyond gpui's portable recognizers. See
-    /// [`PlatformGestures`](crate::PlatformGestures).
+    /// [`PlatformGestures`].
     fn gestures(&self) -> Option<Rc<dyn PlatformGestures>> {
         None
     }

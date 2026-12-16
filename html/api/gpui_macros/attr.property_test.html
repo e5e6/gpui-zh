@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="A variant of `#[gpui::test]` that supports property-based testing."><title>property_test in gpui_macros - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="gpui_macros" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc attr"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">property_test</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../gpui_macros/index.html">gpui_<wbr>macros</a><span class="version">0.3.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">property_<wbr>test</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#customizing-random-values" title="Customizing random values">Customizing random values</a></li><li><a href="#scheduler" title="Scheduler">Scheduler</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">In crate gpui_<wbr>macros</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">gpui_macros</a></div><h1>Attribute Macro <span class="attr">property_<wbr>test</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/gpui_macros/gpui_macros.rs.html#298-300">Source</a> </span></div><pre class="rust item-decl"><code>#[property_test]</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>A variant of <code>#[gpui::test]</code> that supports property-based testing.</p>
+<p>A property test, much like a standard GPUI randomized test, allows testing
+claims of the form “for any possible X, Y should hold”. For example:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[gpui::property_test]
+</span><span class="kw">fn </span>test_arithmetic(x: i32, y: i32) {
+    <span class="macro">assert!</span>(x == y || x &lt; y || x &gt; y);
+}</code></pre></div>
+<p>Standard GPUI randomized tests provide you with an instance of <code>StdRng</code> to
+generate random data in a controlled manner. Property-based tests have some
+advantages, however:</p>
+<ul>
+<li>Shrinking - the harness also understands a notion of the “complexity” of a
+particular value. This allows it to find the “simplest possible value that
+causes the test to fail”.</li>
+<li>Ergonomics/clarity - the property-testing harness will automatically
+generate values, removing the need to fill the test body with generation
+logic.</li>
+<li>Failure persistence - if a failing seed is identified, it is stored in a
+file, which can be checked in, and future runs will check these cases before
+future cases.</li>
+</ul>
+<p>Property tests work best when all inputs can be generated up-front and kept
+in a simple data structure. Sometimes, this isn’t possible - for example, if
+a test needs to make a random decision based on the current state of some
+structure. In this case, a standard GPUI randomized test may be more
+suitable.</p>
+<h3 id="customizing-random-values"><a class="doc-anchor" href="#customizing-random-values">§</a>Customizing random values</h3>
+<p>This macro is based on the [<code>#[proptest::property_test]</code>] macro, but handles
+some of the same GPUI-specific arguments as <code>#[gpui::test]</code>. Specifically,
+<code>&amp;{mut,} TestAppContext</code> and <code>BackgroundExecutor</code> work as normal. <code>StdRng</code>
+arguments are <strong>explicitly forbidden</strong>, since they break shrinking, and are
+a common footgun.</p>
+<p>All other arguments are forwarded to the underlying proptest macro.</p>
+<p>Note: much of the following is copied from the proptest docs, specifically the
+[<code>#[proptest::property_test]</code>] macro docs.</p>
+<p>Random values of type <code>T</code> are generated by a <code>Strategy&lt;Value = T&gt;</code> object.
+Some types have a canonical <code>Strategy</code> - these types also implement
+<code>Arbitrary</code>. Parameters to a <code>#[gpui::property_test]</code>, by default, use a
+type’s <code>Arbitrary</code> implementation. If you’d like to provide a custom
+strategy, you can use <code>#[strategy = ...]</code> on the argument:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[gpui::property_test]
+</span><span class="kw">fn </span>int_test(<span class="attr">#[strategy = <span class="number">1</span>..<span class="number">10</span>] </span>x: i32, <span class="attr">#[strategy = <span class="string">"[a-zA-Z0-9]{20}"</span>] </span>s: String) {
+  <span class="macro">assert!</span>(s.len() &gt; (x <span class="kw">as </span>usize));
+}</code></pre></div>
+<p>For more information on writing custom <code>Strategy</code> and <code>Arbitrary</code>
+implementations, see [the proptest book][book], and the [<code>Strategy</code>] trait.</p>
+<h3 id="scheduler"><a class="doc-anchor" href="#scheduler">§</a>Scheduler</h3>
+<p>Similar to <code>#[gpui::test]</code>, this macro will choose random seeds for the test
+scheduler. It uses <code>.no_shrink()</code> to tell proptest that all seeds are
+roughly equivalent in terms of “complexity”. If <code>$SEED</code> is set, it will
+affect <strong>ONLY</strong> the seed passed to the scheduler. To control other values,
+use custom <code>Strategy</code>s.</p>
+<p>[<code>#[proptest::property_test]</code>]: https://docs.rs/proptest/latest/proptest/attr.property_test.html
+[book]: https://proptest-rs.github.io/proptest/intro.html
+[<code>Strategy</code>]: https://docs.rs/proptest/latest/proptest/strategy/trait.Strategy.html</p>
+</div></details></section></div></main></body></html>

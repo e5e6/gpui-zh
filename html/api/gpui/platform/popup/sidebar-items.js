@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["PopupAnchor","PopupGravity"],"struct":["PopupConstraintAdjustment","PopupNotSupportedError","PopupOptions"]};

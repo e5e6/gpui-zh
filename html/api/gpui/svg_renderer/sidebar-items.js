@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SMOOTH_SVG_SCALE_FACTOR"],"enum":["SvgSize"],"struct":["ParsedSvg","RenderSvgParams","SvgRenderer","SvgTextFont"]};

@@ -10,29 +10,25 @@ use crate::{
 pub use easing::*;
 use smallvec::SmallVec;
 
-/// An animation that can be applied to an element.
+/// 可应用于元素的动画。
 #[derive(Clone)]
 pub struct Animation {
-    /// The amount of time for which this animation should run
+    /// 此动画应运行的时长。
     pub duration: Duration,
-    /// Whether to repeat this animation when it finishes
+    /// 此动画结束后是否重复。
     pub oneshot: bool,
-    /// Whether to derive the phase from a shared clock. See [`Animation::repeat_synced`].
+    /// 是否从共享时钟推导相位。参见 [`Animation::repeat_synced`]。
     pub synced: bool,
-    /// A function that maps normalized time to an animated value.
-    /// The result may exceed 0..1 for easing functions that overshoot.
+    /// 将归一化时间映射为动画值的函数。对于会过冲的缓动函数，结果可能超出 0..1。
     pub easing: Rc<dyn Fn(f32) -> f32>,
-    /// The maximum number of times per second this animation re-renders.
-    /// When `None`, the animation re-renders on every frame.
+    /// 此动画每秒重新渲染的最大次数。当为 `None` 时，动画会在每一帧重新渲染。
     pub max_fps: Option<f32>,
-    /// The number of equal steps this animation advances in. See [`Animation::with_steps`].
-    /// When `None`, the animation advances continuously.
+    /// 此动画前进的等长步数。参见 [`Animation::with_steps`]。当为 `None` 时，动画连续前进。
     pub steps: Option<NonZeroUsize>,
 }
 
 impl Animation {
-    /// Create a new animation with the given duration.
-    /// By default the animation will only run once and will use a linear easing function.
+    /// 使用给定持续时间创建新动画。默认情况下，动画只运行一次，并使用线性缓动函数。
     pub fn new(duration: Duration) -> Self {
         Self {
             duration,
@@ -44,57 +40,45 @@ impl Animation {
         }
     }
 
-    /// Set the animation to loop when it finishes.
+    /// 设置动画在结束时循环。
     pub fn repeat(mut self) -> Self {
         self.oneshot = false;
         self
     }
 
-    /// Set the animation to loop when it finishes, phase-locked to a clock shared by the whole [`App`].
+    /// 设置动画在结束时循环，并与整个 [`App`] 共享的时钟保持相位锁定。
     pub fn repeat_synced(mut self) -> Self {
         self.oneshot = false;
         self.synced = true;
         self
     }
 
-    /// Sets the easing function used to map normalized time to an animated value.
+    /// 设置用于将归一化时间映射为动画值的缓动函数。
     ///
-    /// The output is not clamped, allowing physical easing functions such as
-    /// springs to overshoot.
+    /// 输出不会被钳制，因此弹簧等物理缓动函数可以过冲。
     pub fn with_easing(mut self, easing: impl Fn(f32) -> f32 + 'static) -> Self {
         self.easing = Rc::new(easing);
         self
     }
 
-    /// Limit how often this animation re-renders. Instead of re-rendering on
-    /// every frame, the animation schedules its next render `1 / max_fps`
-    /// seconds after the current one. Values that are not finite and positive
-    /// are ignored.
+    /// 限制此动画重新渲染的频率。动画不会在每一帧重新渲染，而是在当前渲染后 `1 / max_fps` 秒调度下一次渲染。非有限值和非正值会被忽略。
     pub fn with_max_fps(mut self, max_fps: f32) -> Self {
         self.max_fps = Some(max_fps);
         self
     }
 
-    /// Advance time in `steps` equal steps instead of continuously, like CSS
-    /// `steps()`. Normalized time is `0`, then `1 / steps`, and so on, and the
-    /// animator receives the eased value of each step. The animation re-renders
-    /// only when it steps, so [`Self::with_max_fps`] has no effect. A `steps` of
-    /// zero is ignored.
+    /// 像 CSS 的 `steps()` 一样，以 `steps` 个相等的步长推进时间，而不是连续推进。归一化时间依次为 `0`、`1 / steps`，依此类推，动画器会接收每一步的缓动值。动画只在步进时重新渲染，因此 [`Self::with_max_fps`] 不起作用。`steps` 为零时会被忽略。
     pub fn with_steps(mut self, steps: usize) -> Self {
         self.steps = NonZeroUsize::new(steps);
         self
     }
 }
 
-/// An extension trait for adding the animation wrapper to both Elements and Components
+/// 用于为元素和组件添加动画包装器的扩展 trait。
 ///
-/// Animations rendered through this trait automatically respect
-/// [`App::reduce_motion`](crate::App::reduce_motion): when it is set,
-/// the element is rendered in a static state (the end state for oneshot
-/// animations, the start state for repeating ones) and no animation frames are
-/// scheduled.
+/// 通过此 trait 渲染的动画会自动遵循 [`App::reduce_motion`](crate::App::reduce_motion)：当该设置开启时，元素会以静态状态渲染（单次动画为结束状态，重复动画为起始状态），并且不会调度任何动画帧。
 pub trait AnimationExt {
-    /// Render this component or element with an animation
+    /// 使用动画渲染此组件或元素。
     fn with_animation(
         self,
         id: impl Into<ElementId>,
@@ -112,7 +96,7 @@ pub trait AnimationExt {
         }
     }
 
-    /// Render this component or element with a chain of animations
+    /// 使用动画链渲染此组件或元素。
     fn with_animations(
         self,
         id: impl Into<ElementId>,
@@ -130,11 +114,9 @@ pub trait AnimationExt {
         }
     }
 
-    /// Renders this component or element at the value produced by a spring.
+    /// 按弹簧产生的值渲染此组件或元素。
     ///
-    /// The element ID preserves position and velocity across target changes.
-    /// A newly mounted spring starts at its target unless configured with
-    /// [`SpringAnimation::from`].
+    /// 元素 ID 会在目标变化时保留位置和速度。新挂载的弹簧从目标值开始，除非通过 [`SpringAnimation::from`] 进行配置。
     fn with_spring<T>(
         self,
         id: impl Into<ElementId>,
@@ -171,7 +153,7 @@ pub trait AnimationExt {
 
 impl<E: IntoElement + 'static> AnimationExt for E {}
 
-/// A GPUI element that applies an animation to another element
+/// 将动画应用于另一个元素的 GPUI 元素。
 pub struct AnimationElement<E> {
     id: ElementId,
     element: Option<E>,
@@ -179,7 +161,7 @@ pub struct AnimationElement<E> {
     animator: Box<dyn Fn(E, usize, f32) -> E + 'static>,
 }
 
-/// A GPUI element driven by a stateful spring.
+/// 由有状态弹簧驱动的 GPUI 元素。
 pub struct SpringAnimationElement<E> {
     id: ElementId,
     element: Option<E>,
@@ -202,8 +184,7 @@ impl<E: ParentElement> ParentElement for SpringAnimationElement<E> {
 }
 
 impl<E> SpringAnimationElement<E> {
-    /// Returns a new [`SpringAnimationElement<E>`] after applying the given function
-    /// to the element being animated.
+    /// 对正在动画的元素应用给定函数后，返回一个新的 [`SpringAnimationElement<E>`]。
     pub fn map_element(mut self, f: impl FnOnce(E) -> E) -> SpringAnimationElement<E> {
         self.element = self.element.map(f);
         self
@@ -221,8 +202,7 @@ impl<E: ParentElement> ParentElement for AnimationElement<E> {
 }
 
 impl<E> AnimationElement<E> {
-    /// Returns a new [`AnimationElement<E>`] after applying the given function
-    /// to the element being animated.
+    /// 对正在动画的元素应用给定函数后，返回一个新的 [`AnimationElement<E>`]。
     pub fn map_element(mut self, f: impl FnOnce(E) -> E) -> AnimationElement<E> {
         self.element = self.element.map(f);
         self
@@ -541,17 +521,17 @@ impl<E: IntoElement + 'static> Element for AnimationElement<E> {
 mod easing {
     use std::f32::consts::PI;
 
-    /// The linear easing function, or delta itself
+    /// 线性缓动函数，即 `delta` 本身。
     pub fn linear(delta: f32) -> f32 {
         delta
     }
 
-    /// The quadratic easing function, delta * delta
+    /// 二次缓动函数，即 `delta * delta`。
     pub fn quadratic(delta: f32) -> f32 {
         delta * delta
     }
 
-    /// The quadratic ease-in-out function, which starts and ends slowly but speeds up in the middle
+    /// 二次缓入缓出函数，开始和结束时较慢，中间加快。
     pub fn ease_in_out(delta: f32) -> f32 {
         if delta < 0.5 {
             2.0 * delta * delta
@@ -561,12 +541,12 @@ mod easing {
         }
     }
 
-    /// The Quint ease-out function, which starts quickly and decelerates to a stop
+    /// 五次缓出函数，开始时很快，然后减速直至停止。
     pub fn ease_out_quint() -> impl Fn(f32) -> f32 {
         move |delta| 1.0 - (1.0 - delta).powi(5)
     }
 
-    /// A heartbeat: a strong beat, a weaker one, then a rest. Starts and ends at 0 and peaks at 1.
+    /// 心跳：一次强搏动，一次较弱的搏动，然后停歇。从 0 开始并在 0 结束，峰值为 1。
     pub fn heartbeat(delta: f32) -> f32 {
         let beat = |center: f32, width: f32, height: f32| {
             let x = (delta - center) / width;
@@ -575,7 +555,7 @@ mod easing {
         beat(0.2, 0.06, 1.0) + beat(0.4, 0.05, 0.58)
     }
 
-    /// Apply the given easing function, first in the forward direction and then in the reverse direction
+    /// 应用给定的缓动函数：先正向，再反向。
     pub fn bounce(easing: impl Fn(f32) -> f32) -> impl Fn(f32) -> f32 {
         move |delta| {
             if delta < 0.5 {
@@ -586,7 +566,7 @@ mod easing {
         }
     }
 
-    /// A custom easing function for pulsating alpha that slows down as it approaches 0.1
+    /// 用于脉动 alpha 的自定义缓动函数，在接近 0.1 时减速。
     pub fn pulsating_between(min: f32, max: f32) -> impl Fn(f32) -> f32 {
         let range = max - min;
 

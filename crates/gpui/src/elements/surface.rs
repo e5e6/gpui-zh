@@ -8,10 +8,10 @@ use objc2_core_foundation::CFRetained;
 use objc2_core_video::{CVPixelBuffer, CVPixelBufferGetHeight, CVPixelBufferGetWidth};
 use refineable::Refineable;
 
-/// A source of a surface's content.
+/// 表面内容的来源。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SurfaceSource {
-    /// A CoreVideo image buffer
+    /// CoreVideo 图像缓冲区。
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     Surface(CFRetained<CVPixelBuffer>),
 }
@@ -23,14 +23,14 @@ impl From<CFRetained<CVPixelBuffer>> for SurfaceSource {
     }
 }
 
-/// A surface element.
+/// 表面元素。
 pub struct Surface {
     source: SurfaceSource,
     object_fit: ObjectFit,
     style: StyleRefinement,
 }
 
-/// Create a new surface element.
+/// 创建新的表面元素。
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 pub fn surface(source: impl Into<SurfaceSource>) -> Surface {
     Surface {
@@ -41,7 +41,7 @@ pub fn surface(source: impl Into<SurfaceSource>) -> Surface {
 }
 
 impl Surface {
-    /// Set the object fit for the image.
+    /// 设置图像的对象适配方式。
     pub fn object_fit(mut self, object_fit: ObjectFit) -> Self {
         self.object_fit = object_fit;
         self

@@ -1,64 +1,48 @@
 ---
 title: Windows
-description: Set up MSVC and the Windows SDK to build and run a GPUI app on Windows.
+description: 设置 MSVC 和 Windows SDK，在 Windows 上构建并运行 GPUI 应用。
 ---
 
 # Windows
 
-Install the MSVC C++ build tools and Windows SDK to build your GPUI app.
+安装 MSVC C++ 生成工具和 Windows SDK，以构建 GPUI 应用。
 
-## Supported versions {#supported-versions}
+## 支持的版本 {#supported-versions}
 
-Test your app on the oldest Windows version you plan to support. The Windows
-SDK version you build with is not a minimum runtime version.
+在计划支持的最旧 Windows 版本上测试应用。用于构建的 Windows SDK 版本不是最低运行时版本。
 
-## System dependencies {#system-dependencies}
+## 系统依赖 {#system-dependencies}
 
-1. Use the [Visual Studio Installer](https://visualstudio.microsoft.com/downloads/)
-   to install **Desktop development with C++** in Visual Studio or
-   [Build Tools for Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
-   Select the MSVC C++ tools for your target architecture and a Windows 10 or
-   Windows 11 SDK.
+1. 使用 [Visual Studio Installer](https://visualstudio.microsoft.com/downloads/)，在 Visual Studio 或
+   [Build Tools for Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/) 中安装 **使用 C++ 的桌面开发**。选择适用于目标架构的 MSVC C++ 工具和 Windows 10 或 Windows 11 SDK。
 
-   If you downloaded `vs_BuildTools.exe`, select the workload by running this
-   command from your download folder in PowerShell:
+   如果下载的是 `vs_BuildTools.exe`，请在下载文件夹中用 PowerShell 运行以下命令选择工作负载：
 
    ```powershell
    .\vs_BuildTools.exe --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended
    ```
 
-2. Open the matching **Developer PowerShell** or **Native Tools Command Prompt**
-   from the Start menu so the MSVC tools are available.
-3. [Install or update stable Rust](../installation.md#requirements), then check
-   the active toolchain and linker in your developer shell:
+2. 从开始菜单打开匹配的 **Developer PowerShell** 或 **Native Tools Command Prompt**，以便 MSVC 工具可用。
+3. [安装或更新 stable Rust](../installation.md#requirements)，然后在开发者 shell 中检查当前启用的工具链和链接器：
 
    ```sh
    rustc -vV
    where.exe link.exe
    ```
 
-   The `host` line should show `x86_64-pc-windows-msvc` or
-   `aarch64-pc-windows-msvc` for a native build. Check that the first `link.exe`
-   result is under your Visual Studio or Build Tools installation, not a Git or
-   MSYS folder. These steps don't cover the GNU toolchain.
+   对于本机构建，`host` 行应显示 `x86_64-pc-windows-msvc` 或 `aarch64-pc-windows-msvc`。确保第一个 `link.exe` 结果位于你的 Visual Studio 或 Build Tools 安装目录下，而不是 Git 或 MSYS 文件夹。这些步骤不涵盖 GNU 工具链。
 
-## `gpui_platform` features {#gpui-platform-features}
+## `gpui_platform` 特性 {#gpui-platform-features}
 
-Use `gpui_platform` without extra features for Win32 windows, Direct3D 11
-graphics, and DirectWrite text. `font-kit` has no effect on Windows.
+对于 Win32 窗口、Direct3D 11 图形和 DirectWrite 文本，使用不带额外特性的 `gpui_platform`。`font-kit` 在 Windows 上没有效果。
 
-## Platform notes {#platform-notes}
+## 平台说明 {#platform-notes}
 
-Use a GPU and driver that support Direct3D 11. For a native `--release` build,
-GPUI uses the Windows SDK's `fxc.exe` to compile and embed shaders. A default
-debug build does not use `fxc.exe` at build time.
+使用支持 Direct3D 11 的 GPU 和驱动程序。对于本机 `--release` 构建，GPUI 使用 Windows SDK 中的 `fxc.exe` 编译并嵌入着色器。默认的调试构建在构建时不使用 `fxc.exe`。
 
-## Troubleshooting {#troubleshooting}
+## 故障排查 {#troubleshooting}
 
-- If Cargo can't find `link.exe`, check that you've installed the C++ workload
-  and reopen your developer shell.
-- If a release build can't run `fxc.exe`, check that your Windows SDK includes
-  it. GPUI can find it in an installed SDK even if it isn't on `PATH`. If GPUI
-  still can't find it, set `GPUI_FXC_PATH` to the full path to `fxc.exe`.
+- 如果 Cargo 找不到 `link.exe`，请确认已安装 C++ 工作负载，并重新打开开发者 shell。
+- 如果 release 构建无法运行 `fxc.exe`，请确认你的 Windows SDK 包含它。即使它不在 `PATH` 中，GPUI 也能在已安装的 SDK 中找到它。如果 GPUI 仍然找不到它，请将 `GPUI_FXC_PATH` 设置为 `fxc.exe` 的完整路径。
 
-For general build errors, see [Troubleshooting](../troubleshooting.md).
+关于一般的构建错误，请参阅[故障排查](../troubleshooting.md)。

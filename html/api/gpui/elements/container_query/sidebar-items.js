@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["container_query"],"struct":["ContainerQuery"]};

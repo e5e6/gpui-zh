@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["MenuItem","OsAction","OwnedMenuItem","SystemMenuType"],"struct":["Menu","OsMenu","OwnedMenu","OwnedOsMenu"]};

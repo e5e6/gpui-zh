@@ -3,7 +3,7 @@ use crate::{
     Pixels, Window,
 };
 
-/// Builds a `Deferred` element, which delays the layout and paint of its child.
+/// 构建一个 `Deferred` 元素，它会延迟其子元素的布局和绘制。
 pub fn deferred(child: impl IntoElement) -> Deferred {
     Deferred {
         child: Some(child.into_any_element()),
@@ -11,17 +11,14 @@ pub fn deferred(child: impl IntoElement) -> Deferred {
     }
 }
 
-/// An element which delays the painting of its child until after all of
-/// its ancestors, while keeping its layout as part of the current element tree.
+/// 一种元素，它将其子元素的绘制延迟到所有祖先之后，同时将其布局保留在当前元素树中。
 pub struct Deferred {
     child: Option<AnyElement>,
     priority: usize,
 }
 
 impl Deferred {
-    /// Sets the `priority` value of the `deferred` element, which
-    /// determines the drawing order relative to other deferred elements,
-    /// with higher values being drawn on top.
+    /// 设置 `deferred` 元素的 `priority` 值，它决定相对于其他延迟元素的绘制顺序，值越高绘制得越靠上。
     pub fn with_priority(mut self, priority: usize) -> Self {
         self.priority = priority;
         self
@@ -79,8 +76,7 @@ impl Element for Deferred {
 }
 
 impl Deferred {
-    /// Sets a priority for the element. A higher priority conceptually means painting the element
-    /// on top of deferred draws with a lower priority (i.e. closer to the viewer).
+    /// 设置元素的优先级。更高的优先级在概念上意味着该元素绘制在优先级较低的延迟绘制之上（即更靠近观察者）。
     pub fn priority(mut self, priority: usize) -> Self {
         self.priority = priority;
         self

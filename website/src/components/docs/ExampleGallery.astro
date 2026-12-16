@@ -3,6 +3,7 @@ import type { MarkdownHeading } from "astro";
 import ExternalLinkIcon from "@/components/ExternalLinkIcon.astro";
 import TextLink from "@/components/TextLink.astro";
 import { examplesDirectory } from "@/lib/example-gallery.mjs";
+import { withBase } from "@/lib/site.mjs";
 import ExampleTopicSelect from "./ExampleTopicSelect";
 
 interface Props {
@@ -46,7 +47,7 @@ for (const heading of headings) {
     <TextLink href={examplesDirectory}
       >See all examples on GitHub <ExternalLinkIcon /></TextLink
     >
-    <TextLink href="/examples/patterns/"
+    <TextLink href={withBase("/examples/patterns/")}
       >Read the GPUI patterns guide &rarr;</TextLink
     >
   </div>

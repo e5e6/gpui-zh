@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["KeyBindingContextPredicate"],"struct":["BindingIndex","ContextEntry","KeyBinding","KeyBindingMetaIndex","KeyContext","Keymap","KeymapVersion"]};

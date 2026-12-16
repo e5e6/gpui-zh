@@ -1,34 +1,25 @@
 ---
-title: "Views and Elements"
-description: "Build, style, and handle input in a GPUI element tree."
+title: "视图与元素"
+description: "构建、设置样式并处理 GPUI 元素树中的输入。"
 ---
 
-# Views and Elements
+# 视图与元素
 
-Use a view to draw UI from state you keep between frames. In `render`, build
-an element tree from the current state. GPUI lays out and paints the tree and
-routes input to its handlers.
+使用视图根据你在帧之间保留的状态绘制 UI。在 `render` 中，基于当前状态构建元素树。GPUI 会布局并绘制这棵树，并将输入路由到其处理程序。
 
-## Render a view with `Render` {#render-a-view}
+## 使用 `Render` 渲染视图 {#render-a-view}
 
-The [input example][input] draws a `TextInput` view. Its `render` method
-builds the tree for the field, its input handlers, and the custom element
-that draws the text.
+[输入示例][input] 绘制了一个 `TextInput` 视图。它的 `render` 方法为输入框、输入处理程序以及绘制文本的自定义元素构建元素树。
 
 ```rust
 {{#include ../../../crates/gpui/examples/input.rs:639:675}}
 ```
 
-A view is an `Entity<T>` whose type implements `Render`. Its `render` method
-receives `&mut self`, the window GPUI is drawing, and the entity's `Context<T>`.
-`TextInput` keeps its content and selection on the view. `TextElement` gets
-the handle from `cx.entity()` so it can access the same state during layout
-and painting.
+视图是一种类型实现了 `Render` 的 `Entity<T>`。其 `render` 方法会收到 `&mut self`、GPUI 正在绘制的窗口，以及实体的 `Context<T>`。`TextInput` 将内容和选区保存在视图上。`TextElement` 通过 `cx.entity()` 获取句柄，以便在布局和绘制期间访问同一份状态。
 
-## Build a component with `RenderOnce` {#render-once}
+## 使用 `RenderOnce` 构建组件 {#render-once}
 
-The [data table example][data-table] builds a `TableRow` component for each
-row it renders. Each row receives an index and a shared quote.
+[数据表示例][data-table] 为它渲染的每一行构建一个 `TableRow` 组件。每一行都会收到一个索引和一份共享的引文。
 
 ```rust
 {{#include ../../../crates/gpui/examples/data_table.rs:143:147}}
@@ -38,38 +29,22 @@ row it renders. Each row receives an index and a shared quote.
 {{#include ../../../crates/gpui/examples/data_table.rs:239:256}}
 ```
 
-Use `RenderOnce` for a component you construct while building the element
-tree. Its `render` method consumes `self` and receives `&mut App` rather than
-an entity-specific context. Derive `IntoElement` so you can pass the component
-directly to `.child(...)` or return rows from a `uniform_list` item builder,
-as the table does. Keep any state that must survive rendering in a view or
-another entity, and pass the values the component needs as fields.
+对于在构建元素树时构造的组件，请使用 `RenderOnce`。其 `render` 方法会消耗 `self`，并收到 `&mut App` 而不是实体专属上下文。派生 `IntoElement`，以便将组件直接传给 `.child(...)`，或像表格那样从 `uniform_list` 的条目构建器返回行。需要跨渲染保持的状态应保存在视图或其他实体中，组件需要的值则作为字段传入。
 
-## Style a `div` and add children {#style-a-div}
+## 为 `div` 设置样式并添加子元素 {#style-a-div}
 
-`div()` is a general-purpose container. Chain Tailwind-style methods such as
-`.flex()`, `.flex_row()`, and `.px_2()` to set layout and spacing. Use
-`.child(...)` for one child, as `TextInput` does for `TextElement`, or
-`.children(...)` for several, as `TableRow` does for its cells.
+`div()` 是通用容器。链式调用 Tailwind 风格的方法（例如 `.flex()`、`.flex_row()` 和 `.px_2()`）来设置布局和间距。使用 `.child(...)` 添加一个子元素（如 `TextInput` 对 `TextElement` 所做的那样），或使用 `.children(...)` 添加多个子元素（如 `TableRow` 对其单元格所做的那样）。
 
-Use `.when(condition, ...)` to apply a builder change when a condition is true,
-or `.when_some(option, ...)` to apply a change that needs an optional value.
+当条件为真时，使用 `.when(condition, ...)` 应用构建器更改；当需要可选值时，使用 `.when_some(option, ...)` 应用更改。
 
-## Handle input with `cx.listener` {#handle-input}
+## 使用 `cx.listener` 处理输入 {#handle-input}
 
-An input handler normally receives the event, `&mut Window`, and `&mut App`.
-Wrap it in `cx.listener(...)` to receive `&mut T` and `&mut Context<T>` for
-the view, as `TextInput` does with its mouse and action handlers. To attach
-an `.on_click(...)` handler, give the `div` an `.id(...)` first. Call
-`cx.notify()` when an update affects the UI.
+输入处理程序通常收到事件、`&mut Window` 和 `&mut App`。用 `cx.listener(...)` 包装它，使视图的处理程序收到 `&mut T` 和 `&mut Context<T>`，如 `TextInput` 对其鼠标和动作处理程序所做的那样。要附加 `.on_click(...)` 处理程序，请先给 `div` 设置 `.id(...)`。当更新影响 UI 时，调用 `cx.notify()`。
 
-## When to write a custom `Element` {#custom-element}
+## 何时编写自定义 `Element` {#custom-element}
 
-Start with built-in elements and `RenderOnce` components. Implement
-[`Element`](https://docs.rs/gpui/latest/gpui/trait.Element.html) when you need to
-control layout, prepaint, or paint in a way those builders don't support.
-`TextElement` shapes and paints the field's text and draws the selection and
-cursor.
+从内置元素和 `RenderOnce` 组件开始。当你需要以这些构建器不支持的方式控制布局、预绘制或绘制时，实现
+[`Element`](https://docs.rs/gpui/latest/gpui/trait.Element.html)。`TextElement` 负责排版并绘制输入框的文本，同时绘制选区和光标。
 
 [input]: https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/input.rs
 [data-table]: https://github.com/zed-industries/gpui/blob/main/crates/gpui/examples/data_table.rs

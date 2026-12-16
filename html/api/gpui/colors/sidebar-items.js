@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DefaultAppearance"],"struct":["Colors","GlobalColors"],"trait":["DefaultColors"]};

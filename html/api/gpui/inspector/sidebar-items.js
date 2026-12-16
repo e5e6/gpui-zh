@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["inspector_reflection"],"struct":["Inspector","InspectorElementId","InspectorElementPath"],"type":["InspectorRenderer"]};

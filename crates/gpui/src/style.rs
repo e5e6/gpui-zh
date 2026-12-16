@@ -16,31 +16,29 @@ use refineable::Refineable;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Use this struct for interfacing with the 'debug_below' styling from your own elements.
-/// If a parent element has this style set on it, then this struct will be set as a global in
-/// GPUI.
+/// 在你自己的元素中接入 'debug_below' 样式时，请使用此结构体。如果父元素设置了此样式，则此结构体将在 GPUI 中被设置为全局值。
 #[cfg(debug_assertions)]
 pub struct DebugBelow;
 
 #[cfg(debug_assertions)]
 impl crate::Global for DebugBelow {}
 
-/// How to fit the image into the bounds of the element.
+/// 如何将图像适配到元素的边界内。
 pub enum ObjectFit {
-    /// The image will be stretched to fill the bounds of the element.
+    /// 图像将被拉伸以填满元素的边界。
     Fill,
-    /// The image will be scaled to fit within the bounds of the element.
+    /// 图像将被缩放以适配元素的边界内。
     Contain,
-    /// The image will be scaled to cover the bounds of the element.
+    /// 图像将被缩放以覆盖元素的边界。
     Cover,
-    /// The image will be scaled down to fit within the bounds of the element.
+    /// 图像将被缩小以适配元素的边界内。
     ScaleDown,
-    /// The image will maintain its original size.
+    /// 图像将保持其原始大小。
     None,
 }
 
 impl ObjectFit {
-    /// Get the bounds of the image within the given bounds.
+    /// 获取图像在给定边界内的边界。
     pub fn get_bounds(
         &self,
         bounds: Bounds<Pixels>,
@@ -138,21 +136,21 @@ impl ObjectFit {
     }
 }
 
-/// The minimum size of a column or row in a grid layout
+/// 网格布局中列或行的最小大小。
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Default, JsonSchema, Serialize, Deserialize,
 )]
 pub enum GridTemplateMinSize {
-    /// The column or row size may be 0
+    /// 列或行的大小可以为 0。
     #[default]
     Zero,
-    /// The column or row size can be determined by the min content
+    /// 列或行的大小可由最小内容决定。
     MinContent,
-    /// The column or row size can be determined by the max content
+    /// 列或行的大小可由最大内容决定。
     MaxContent,
 }
 
-/// A simplified representation of the grid-template-* value
+/// `grid-template-*` 值的简化表示。
 #[derive(
     Copy,
     Clone,
@@ -168,155 +166,143 @@ pub enum GridTemplateMinSize {
     Deserialize,
 )]
 pub struct GridTemplate {
-    /// How this template directive should be repeated
+    /// 此模板指令应重复的次数。
     pub repeat: u16,
-    /// The minimum size in the repeat(<>, minmax(_, 1fr)) equation
+    /// `repeat(<>, minmax(_, 1fr))` 等式中的最小大小。
     pub min_size: GridTemplateMinSize,
 }
 
-/// The CSS styling that can be applied to an element via the `Styled` trait
+/// 可通过 `Styled` trait 应用于元素的 CSS 样式。
 #[derive(Clone, Refineable, Debug)]
 #[refineable(Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Style {
-    /// What layout strategy should be used?
+    /// 应使用哪种布局策略？
     pub display: Display,
 
-    /// Should the element be painted on screen?
+    /// 是否应在屏幕上绘制该元素？
     pub visibility: Visibility,
 
     // Overflow properties
-    /// How children overflowing their container should affect layout
+    /// 溢出容器的子元素应如何影响布局。
     #[refineable]
     pub overflow: Point<Overflow>,
-    /// How much space (in points) should be reserved for the scrollbars of `Overflow::Scroll` and `Overflow::Auto` nodes.
+    /// 应为 `Overflow::Scroll` 和 `Overflow::Auto` 节点的滚动条预留多少空间（以点为单位）。
     pub scrollbar_width: AbsoluteLength,
-    /// Whether both x and y axis should be scrollable at the same time.
+    /// x 轴和 y 轴是否应同时可滚动。
     pub allow_concurrent_scroll: bool,
-    /// Whether scrolling should be restricted to the input gesture's axis.
+    /// 是否应将滚动限制在输入手势所在的轴上。
     ///
-    /// Pixel-based scroll gestures are locked to their initially dominant axis. The lock may be
-    /// released when the gesture changes direction strongly. Touch phases delimit gestures when
-    /// available, with a timeout fallback for platforms that only emit moved events.
+    /// 基于像素的滚动手势会锁定到其初始主导轴。当手势方向发生较大变化时，锁定可能会解除。存在触摸阶段时会用其界定手势；对于只发出移动事件的平台，则使用超时作为后备。
     ///
-    /// This also prevents input from being remapped to another axis. For example, horizontal input
-    /// will not scroll a container that only has vertical overflow enabled. Mouse wheel platforms
-    /// typically report ordinary wheel input on the Y axis and Shift-modified input on the X axis.
+    /// 这还会阻止输入被重新映射到另一个轴。例如，水平输入不会滚动仅启用了垂直溢出的容器。鼠标滚轮平台通常将普通滚轮输入报告在 Y 轴上，而将按住 Shift 的输入报告在 X 轴上。
     ///
-    /// ## Motivation
+    /// ## 动机
     ///
-    /// On the web when scrolling with the mouse wheel, scrolling up and down will always scroll the Y axis, even when
-    /// the mouse is over a horizontally-scrollable element.
+    /// 在 Web 上使用鼠标滚轮滚动时，上下滚动始终会滚动 Y 轴，即使鼠标位于可水平滚动的元素上也是如此。
     ///
-    /// The only way to scroll horizontally is to hold down `Shift` while scrolling, which then changes the scroll axis
-    /// to the X axis.
+    /// 水平滚动的唯一方法是滚动时按住 `Shift`，这会将滚动轴变为 X 轴。
     ///
-    /// Currently, GPUI operates differently from the web in that it will scroll an element in either the X or Y axis
-    /// when scrolling with just the mouse wheel. This causes problems when scrolling in a vertical list that contains
-    /// horizontally-scrollable elements, as when you get to the horizontally-scrollable elements the scroll will be
-    /// hijacked.
+    /// 目前，GPUI 的行为与 Web 不同：仅使用鼠标滚轮滚动时，它会沿 X 轴或 Y 轴滚动元素。这在滚动包含可水平滚动元素的垂直列表时会造成问题，因为当滚动到可水平滚动的元素时，滚动会被劫持。
     ///
-    /// Ideally we would match the web's behavior and not have a need for this, but right now we're adding this opt-in
-    /// style property to limit the potential blast radius.
+    /// 理想情况下，我们会与 Web 的行为保持一致，从而不需要这个属性；但目前我们添加了这个需显式启用的样式属性，以限制潜在的影响范围。
     pub restrict_scroll_to_axis: bool,
 
     // Position properties
-    /// What should the `position` value of this struct use as a base offset?
+    /// 此结构体的 `position` 值应将什么作为基准偏移？
     pub position: Position,
-    /// How should the position of this element be tweaked relative to the layout defined?
+    /// 应如何相对于所定义的布局微调此元素的位置？
     #[refineable]
     pub inset: Edges<Length>,
 
     // Size properties
-    /// Sets the initial size of the item
+    /// 设置项的初始大小。
     #[refineable]
     pub size: Size<Length>,
-    /// Controls the minimum size of the item
+    /// 控制项的最小大小。
     #[refineable]
     pub min_size: Size<Length>,
-    /// Controls the maximum size of the item
+    /// 控制项的最大大小。
     #[refineable]
     pub max_size: Size<Length>,
-    /// Sets the preferred aspect ratio for the item. The ratio is calculated as width divided by height.
+    /// 设置项的首选宽高比。该比值按宽度除以高度计算。
     pub aspect_ratio: Option<f32>,
 
     // Spacing Properties
-    /// How large should the margin be on each side?
+    /// 每侧的外边距应有多大？
     #[refineable]
     pub margin: Edges<Length>,
-    /// How large should the padding be on each side?
+    /// 每侧的内边距应有多大？
     #[refineable]
     pub padding: Edges<DefiniteLength>,
-    /// How large should the border be on each side?
+    /// 每侧的边框应有多宽？
     #[refineable]
     pub border_widths: Edges<AbsoluteLength>,
 
     // Alignment properties
-    /// How this node's children aligned in the cross/block axis?
+    /// 此节点的子元素在交叉轴/块轴上如何对齐？
     pub align_items: Option<AlignItems>,
-    /// How this node should be aligned in the cross/block axis. Falls back to the parents [`AlignItems`] if not set
+    /// 此节点在交叉轴/块轴上应如何对齐。如果未设置，则回退到父级的 [`AlignItems`]。
     pub align_self: Option<AlignSelf>,
-    /// How should content contained within this item be aligned in the cross/block axis
+    /// 此项内的内容在交叉轴/块轴上应如何对齐。
     pub align_content: Option<AlignContent>,
-    /// How should contained within this item be aligned in the main/inline axis
+    /// 此项内的内容在主轴/行内轴上应如何对齐。
     pub justify_content: Option<JustifyContent>,
-    /// How large should the gaps between items in a flex container be?
+    /// 弹性容器中各项之间的间隙应有多大？
     #[refineable]
     pub gap: Size<DefiniteLength>,
 
     // Flexbox properties
-    /// Which direction does the main axis flow in?
+    /// 主轴沿哪个方向延伸？
     pub flex_direction: FlexDirection,
-    /// Should elements wrap, or stay in a single line?
+    /// 元素应换行，还是保持在单行中？
     pub flex_wrap: FlexWrap,
-    /// Sets the initial main axis size of the item
+    /// 设置项在主轴方向上的初始大小。
     pub flex_basis: Length,
-    /// The relative rate at which this item grows when it is expanding to fill space, 0.0 is the default value, and this value must be positive.
+    /// 此项在扩展以填充空间时的相对增长速率；默认值为 0.0，且该值必须为正数。
     pub flex_grow: f32,
-    /// The relative rate at which this item shrinks when it is contracting to fit into space, 1.0 is the default value, and this value must be positive.
+    /// 此项在收缩以适配空间时的相对收缩速率；默认值为 1.0，且该值必须为正数。
     pub flex_shrink: f32,
 
-    /// The fill color of this element
+    /// 此元素的填充颜色。
     pub background: Option<Fill>,
 
-    /// The border color of this element
+    /// 此元素的边框颜色。
     pub border_color: Option<Hsla>,
 
-    /// The border style of this element
+    /// 此元素的边框样式。
     pub border_style: BorderStyle,
 
-    /// The radius of the corners of this element
+    /// 此元素圆角的半径。
     #[refineable]
     pub corner_radii: Corners<AbsoluteLength>,
 
-    /// Box shadow of the element
+    /// 此元素的盒阴影。
     pub box_shadow: Vec<BoxShadow>,
 
-    /// The text style of this element
+    /// 此元素的文本样式。
     #[refineable]
     pub text: TextStyleRefinement,
 
-    /// The mouse cursor style shown when the mouse pointer is over an element.
+    /// 鼠标指针悬停在元素上时显示的鼠标光标样式。
     pub mouse_cursor: Option<CursorStyle>,
 
-    /// The opacity of this element
+    /// 此元素的不透明度。
     pub opacity: Option<f32>,
 
-    /// The grid columns of this element
-    /// Roughly equivalent to the Tailwind `grid-cols-<number>`
+    /// 此元素的网格列。大致相当于 Tailwind 的 `grid-cols-<number>`。
     pub grid_cols: Option<GridTemplate>,
 
-    /// The row span of this element
-    /// Equivalent to the Tailwind `grid-rows-<number>`
+    /// 此元素的行跨度。相当于 Tailwind 的 `grid-rows-<number>`。
     pub grid_rows: Option<GridTemplate>,
 
-    /// The grid location of this element
+    /// 此元素的网格位置。
     pub grid_location: Option<GridLocation>,
 
-    /// Whether to draw a red debugging outline around this element
+    /// 是否围绕此元素绘制红色调试轮廓。
     #[cfg(debug_assertions)]
     pub debug: bool,
 
-    /// Whether to draw a red debugging outline around this element and all of its conforming children
+    /// 是否围绕此元素及其所有遵循该设置的子元素绘制红色调试轮廓。
     #[cfg(debug_assertions)]
     pub debug_below: bool,
 }
@@ -328,41 +314,39 @@ impl Styled for StyleRefinement {
 }
 
 impl StyleRefinement {
-    /// The grid location of this element
+    /// 此元素的网格位置。
     pub fn grid_location_mut(&mut self) -> &mut GridLocation {
         self.grid_location.get_or_insert_default()
     }
 }
 
-/// The value of the visibility property, similar to the CSS property `visibility`
+/// `visibility` 属性的值，类似于 CSS 属性 `visibility`。
 #[derive(Default, Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub enum Visibility {
-    /// The element should be drawn as normal.
+    /// 元素应按正常方式绘制。
     #[default]
     Visible,
-    /// The element should not be drawn, but should still take up space in the layout.
+    /// 元素不应被绘制，但仍应占据布局中的空间。
     Hidden,
 }
 
-/// The possible values of the box-shadow property
+/// `box-shadow` 属性的可能值。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct BoxShadow {
-    /// What color should the shadow have?
+    /// 阴影应具有什么颜色？
     pub color: Hsla,
-    /// How should it be offset from its element?
+    /// 阴影应相对于其元素偏移多少？
     pub offset: Point<Pixels>,
-    /// How much should the shadow be blurred?
+    /// 阴影应模糊多少？
     pub blur_radius: Pixels,
-    /// How much should the shadow spread?
+    /// 阴影应扩散多少？
     pub spread_radius: Pixels,
-    /// Whether this is an inset shadow (drawn inside the element's bounds).
+    /// 此阴影是否为内阴影（绘制在元素边界内部）。
     pub inset: bool,
 }
 
 impl BoxShadow {
-    /// Creates a new [`BoxShadow`] with the given offset and color, matching the order
-    /// of the CSS `box-shadow` property. Use the builder methods to set blur radius,
-    /// spread radius, and inset.
+    /// 使用给定的偏移量和颜色创建一个新的 [`BoxShadow`]，参数顺序与 CSS 的 `box-shadow` 属性一致。使用构建器方法设置模糊半径、扩散半径和内阴影。
     pub fn new(offset_x: Pixels, offset_y: Pixels, color: Hsla) -> Self {
         Self {
             color,
@@ -373,112 +357,107 @@ impl BoxShadow {
         }
     }
 
-    /// Sets the shadow blur radius.
+    /// 设置阴影的模糊半径。
     pub fn blur_radius(mut self, blur_radius: Pixels) -> Self {
         self.blur_radius = blur_radius;
         self
     }
 
-    /// Sets the shadow spread radius.
+    /// 设置阴影的扩散半径。
     pub fn spread_radius(mut self, spread_radius: Pixels) -> Self {
         self.spread_radius = spread_radius;
         self
     }
 
-    /// Marks the shadow as inset (drawn inside the element's bounds).
+    /// 将阴影标记为内阴影（绘制在元素边界内部）。
     pub fn inset(mut self) -> Self {
         self.inset = true;
         self
     }
 }
 
-/// How to handle whitespace in text
+/// 如何处理文本中的空白字符。
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum WhiteSpace {
-    /// Normal line wrapping when text overflows the width of the element
+    /// 文本超出元素宽度时正常换行。
     #[default]
     Normal,
-    /// No line wrapping, text will overflow the width of the element
+    /// 不换行，文本会超出元素宽度。
     Nowrap,
 }
 
-/// How to truncate text that overflows the width of the element
+/// 如何截断超出元素宽度的文本。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum TextOverflow {
-    /// Truncate the text at the end when it doesn't fit, and represent this truncation by
-    /// displaying the provided string (e.g., "very long te…").
+    /// 当文本放不下时在末尾截断，并通过显示提供的字符串来表示这种截断（例如 "very long te…"）。
     Truncate(SharedString),
-    /// Truncate the text at the start when it doesn't fit, and represent this truncation by
-    /// displaying the provided string at the beginning (e.g., "…ong text here").
-    /// Typically more adequate for file paths where the end is more important than the beginning.
+    /// 当文本放不下时在开头截断，并通过在开头显示提供的字符串来表示这种截断（例如 "…ong text here"）。通常更适合文件路径，因为路径末尾比开头更重要。
     TruncateStart(SharedString),
-    /// Truncate the text in the middle when it doesn't fit, preserving both the start and end
-    /// of the string (e.g., "long fi…name.rs"). Useful for filenames where both the prefix
-    /// and the extension are important context.
+    /// 当文本放不下时在中间截断，同时保留字符串的开头和结尾（例如 "long fi…name.rs"）。适用于文件名中前缀和扩展名都很重要的场景。
     TruncateMiddle(SharedString),
 }
 
-/// How to align text within the element
+/// 如何在元素内对齐文本。
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum TextAlign {
-    /// Align the text to the left of the element
+    /// 将文本对齐到元素左侧。
     #[default]
     Left,
 
-    /// Center the text within the element
+    /// 将文本在元素内居中。
     Center,
 
-    /// Align the text to the right of the element
+    /// 将文本对齐到元素右侧。
     Right,
 }
 
-/// The properties that can be used to style text in GPUI
+/// 可用于在 GPUI 中设置文本样式的属性。
 #[derive(Refineable, Clone, Debug, PartialEq)]
 #[refineable(Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TextStyle {
-    /// The color of the text
+    /// 文本颜色。
     pub color: Hsla,
 
-    /// The font family to use
+    /// 要使用的字体族。
     pub font_family: SharedString,
 
-    /// The font features to use
+    /// 要使用的字体特性。
     pub font_features: FontFeatures,
 
-    /// The fallback fonts to use
+    /// 要使用的后备字体。
     pub font_fallbacks: Option<FontFallbacks>,
 
-    /// The font size to use, in pixels or rems.
+    /// 要使用的字体大小，单位为像素或 rem。
     pub font_size: AbsoluteLength,
 
-    /// The line height to use, in pixels or fractions
+    /// 要使用的行高，单位为像素或分数。
     pub line_height: DefiniteLength,
 
-    /// The font weight, e.g. bold
+    /// 字体粗细，例如粗体。
     pub font_weight: FontWeight,
 
-    /// The font style, e.g. italic
+    /// 字体样式，例如斜体。
     pub font_style: FontStyle,
 
-    /// The background color of the text
+    /// 文本的背景颜色。
     pub background_color: Option<Hsla>,
 
-    /// The underline style of the text
+    /// 文本的下划线样式。
     pub underline: Option<UnderlineStyle>,
 
-    /// The strikethrough style of the text
+    /// 文本的删除线样式。
     pub strikethrough: Option<StrikethroughStyle>,
 
-    /// How to handle whitespace in the text
+    /// 如何处理文本中的空白字符。
     pub white_space: WhiteSpace,
 
-    /// The text should be truncated if it overflows the width of the element
+    /// 如果文本超出元素宽度，则应将其截断。
     pub text_overflow: Option<TextOverflow>,
 
-    /// How the text should be aligned within the element
+    /// 文本在元素内应如何对齐。
     pub text_align: TextAlign,
 
-    /// The number of lines to display before truncating the text
+    /// 截断文本前要显示的行数。
     pub line_clamp: Option<usize>,
 }
 
@@ -506,7 +485,7 @@ impl Default for TextStyle {
 }
 
 impl TextStyle {
-    /// Create a new text style with the given highlighting applied.
+    /// 创建应用了给定高亮样式的新文本样式。
     pub fn highlight(mut self, style: impl Into<HighlightStyle>) -> Self {
         let style = style.into();
         if let Some(weight) = style.font_weight {
@@ -539,7 +518,7 @@ impl TextStyle {
         self
     }
 
-    /// Get the font configured for this text style.
+    /// 获取此文本样式配置的字体。
     pub fn font(&self) -> Font {
         Font {
             family: self.font_family.clone(),
@@ -550,12 +529,12 @@ impl TextStyle {
         }
     }
 
-    /// Returns the rounded line height in pixels.
+    /// 返回以像素为单位、四舍五入后的行高。
     pub fn line_height_in_pixels(&self, rem_size: Pixels) -> Pixels {
         self.line_height.to_pixels(self.font_size, rem_size).round()
     }
 
-    /// Convert this text style into a [`TextRun`], for the given length of the text.
+    /// 针对给定文本长度，将此文本样式转换为 [`TextRun`]。
     pub fn to_run(&self, len: usize) -> TextRun {
         TextRun {
             len,
@@ -574,29 +553,28 @@ impl TextStyle {
     }
 }
 
-/// A highlight style to apply, similar to a `TextStyle` except
-/// for a single font, uniformly sized and spaced text.
+/// 要应用的高亮样式，与 `TextStyle` 类似，但用于单一字体、字号和间距统一的文本。
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct HighlightStyle {
-    /// The color of the text
+    /// 文本颜色。
     pub color: Option<Hsla>,
 
-    /// The font weight, e.g. bold
+    /// 字体粗细，例如粗体。
     pub font_weight: Option<FontWeight>,
 
-    /// The font style, e.g. italic
+    /// 字体样式，例如斜体。
     pub font_style: Option<FontStyle>,
 
-    /// The background color of the text
+    /// 文本的背景颜色。
     pub background_color: Option<Hsla>,
 
-    /// The underline style of the text
+    /// 文本的下划线样式。
     pub underline: Option<UnderlineStyle>,
 
-    /// The underline style of the text
+    /// 文本的下划线样式。
     pub strikethrough: Option<StrikethroughStyle>,
 
-    /// Similar to the CSS `opacity` property, this will cause the text to be less vibrant.
+    /// 类似于 CSS 的 `opacity` 属性，这会使文本颜色变得不那么鲜艳。
     pub fade_out: Option<f32>,
 }
 
@@ -617,14 +595,14 @@ impl Hash for HighlightStyle {
 }
 
 impl Style {
-    /// Returns true if the style is visible and the background is opaque.
+    /// 如果样式可见且背景不透明，则返回 true。
     pub fn has_opaque_background(&self) -> bool {
         self.background
             .as_ref()
             .is_some_and(|fill| fill.color().is_some_and(|color| !color.is_transparent()))
     }
 
-    /// Get the text style in this element style.
+    /// 获取此元素样式中的文本样式。
     pub fn text_style(&self) -> Option<&TextStyleRefinement> {
         if self.text.is_some() {
             Some(&self.text)
@@ -633,8 +611,7 @@ impl Style {
         }
     }
 
-    /// Get the content mask for this element style, based on the given bounds.
-    /// If the element does not hide its overflow, this will return `None`.
+    /// 根据给定边界获取此元素样式的内容遮罩。如果元素没有隐藏其溢出内容，则返回 `None`。
     pub fn overflow_mask(
         &self,
         bounds: Bounds<Pixels>,
@@ -684,7 +661,7 @@ impl Style {
         }
     }
 
-    /// Paints the background of an element styled with this style.
+    /// 绘制应用了此样式的元素的背景。
     pub fn paint(
         &self,
         bounds: Bounds<Pixels>,
@@ -821,44 +798,44 @@ impl Default for Style {
     }
 }
 
-/// The properties that can be applied to an underline.
+/// 可应用于下划线的属性。
 #[derive(
     Refineable, Copy, Clone, Default, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema,
 )]
 pub struct UnderlineStyle {
-    /// The thickness of the underline.
+    /// 下划线的粗细。
     pub thickness: Pixels,
 
-    /// The color of the underline.
+    /// 下划线的颜色。
     pub color: Option<Hsla>,
 
-    /// Whether the underline should be wavy, like in a spell checker.
+    /// 下划线是否应为波浪形，例如拼写检查器中的样式。
     pub wavy: bool,
 }
 
-/// The properties that can be applied to a strikethrough.
+/// 可应用于删除线的属性。
 #[derive(
     Refineable, Copy, Clone, Default, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema,
 )]
 pub struct StrikethroughStyle {
-    /// The thickness of the strikethrough.
+    /// 删除线的粗细。
     pub thickness: Pixels,
 
-    /// The color of the strikethrough.
+    /// 删除线的颜色。
     pub color: Option<Hsla>,
 }
 
-/// The kinds of fill that can be applied to a shape.
+/// 可应用于形状的填充类型。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub enum Fill {
-    /// A solid color fill.
+    /// 纯色填充。
     Color(Background),
 }
 
 impl Fill {
-    /// Unwrap this fill into a solid color, if it is one.
+    /// 如果此填充是纯色，则将其解包为纯色。
     ///
-    /// If the fill is not a solid color, this method returns `None`.
+    /// 如果填充不是纯色，此方法返回 `None`。
     pub fn color(&self) -> Option<Background> {
         match self {
             Fill::Color(color) => Some(*color),
@@ -911,15 +888,14 @@ impl From<&TextStyle> for HighlightStyle {
 }
 
 impl HighlightStyle {
-    /// Create a highlight style with just a color
+    /// 创建仅包含颜色的高亮样式。
     pub fn color(color: Hsla) -> Self {
         Self {
             color: Some(color),
             ..Default::default()
         }
     }
-    /// Blend this highlight style with another.
-    /// Non-continuous properties, like font_weight and font_style, are overwritten.
+    /// 将此高亮样式与另一个高亮样式混合。不连续的属性（如 font_weight 和 font_style）会被覆盖。
     #[must_use]
     pub fn highlight(self, other: HighlightStyle) -> Self {
         Self {
@@ -986,7 +962,7 @@ impl From<Rgba> for HighlightStyle {
     }
 }
 
-/// Combine and merge the highlights and ranges in the two iterators.
+/// 合并两个迭代器中的高亮样式及其范围。
 pub fn combine_highlights(
     a: impl IntoIterator<Item = (Range<usize>, HighlightStyle)>,
     b: impl IntoIterator<Item = (Range<usize>, HighlightStyle)>,
@@ -1029,220 +1005,184 @@ pub fn combine_highlights(
     })
 }
 
-/// Used to control how child nodes are aligned.
-/// For Flexbox it controls alignment in the cross axis
-/// For Grid it controls alignment in the block axis
+/// 用于控制子节点的对齐方式。对于 Flexbox，它控制交叉轴上的对齐；对于 Grid，它控制块轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/align-items)
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum AlignItems {
-    /// Items are packed toward the start of the axis
+    /// 各项向轴的起始端紧凑排列。
     Start,
-    /// Items are packed toward the end of the axis
+    /// 各项向轴的末端紧凑排列。
     End,
-    /// Items are packed towards the flex-relative start of the axis.
+    /// 各项向轴相对于 flex 而言的起点紧凑排列。
     ///
-    /// For flex containers with flex_direction RowReverse or ColumnReverse this is equivalent
-    /// to End. In all other cases it is equivalent to Start.
+    /// 对于 `flex_direction` 为 `RowReverse` 或 `ColumnReverse` 的 flex 容器，这等同于 `End`。在其他所有情况下，这等同于 `Start`。
     FlexStart,
-    /// Items are packed towards the flex-relative end of the axis.
+    /// 各项向轴相对于 flex 而言的终点紧凑排列。
     ///
-    /// For flex containers with flex_direction RowReverse or ColumnReverse this is equivalent
-    /// to Start. In all other cases it is equivalent to End.
+    /// 对于 `flex_direction` 为 `RowReverse` 或 `ColumnReverse` 的 flex 容器，这等同于 `Start`。在其他所有情况下，这等同于 `End`。
     FlexEnd,
-    /// Items are packed along the center of the cross axis
+    /// 各项沿交叉轴的中心紧凑排列。
     Center,
-    /// Items are aligned such as their baselines align
+    /// 各项按基线对齐。
     Baseline,
-    /// Stretch to fill the container
+    /// 拉伸以填满容器。
     Stretch,
 }
-/// Used to control how child nodes are aligned.
-/// Does not apply to Flexbox, and will be ignored if specified on a flex container
-/// For Grid it controls alignment in the inline axis
+/// 用于控制子节点的对齐方式。不适用于 Flexbox，在 flex 容器上指定时会被忽略。对于 Grid，它控制行内轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/justify-items)
 pub type JustifyItems = AlignItems;
-/// Used to control how the specified nodes is aligned.
-/// Overrides the parent Node's `AlignItems` property.
-/// For Flexbox it controls alignment in the cross axis
-/// For Grid it controls alignment in the block axis
+/// 用于控制指定节点的对齐方式。覆盖父节点的 `AlignItems` 属性。对于 Flexbox，它控制交叉轴上的对齐；对于 Grid，它控制块轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/align-self)
 pub type AlignSelf = AlignItems;
-/// Used to control how the specified nodes is aligned.
-/// Overrides the parent Node's `JustifyItems` property.
-/// Does not apply to Flexbox, and will be ignored if specified on a flex child
-/// For Grid it controls alignment in the inline axis
+/// 用于控制指定节点的对齐方式。覆盖父节点的 `JustifyItems` 属性。不适用于 Flexbox，在 flex 子项上指定时会被忽略。对于 Grid，它控制行内轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/justify-self)
 pub type JustifySelf = AlignItems;
 
-/// Sets the distribution of space between and around content items
-/// For Flexbox it controls alignment in the cross axis
-/// For Grid it controls alignment in the block axis
+/// 设置内容项之间及周围的空间分布。对于 Flexbox，它控制交叉轴上的对齐；对于 Grid，它控制块轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/align-content)
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum AlignContent {
-    /// Items are packed toward the start of the axis
+    /// 各项向轴的起始端紧凑排列。
     Start,
-    /// Items are packed toward the end of the axis
+    /// 各项向轴的末端紧凑排列。
     End,
-    /// Items are packed towards the flex-relative start of the axis.
+    /// 各项向轴相对于 flex 而言的起点紧凑排列。
     ///
-    /// For flex containers with flex_direction RowReverse or ColumnReverse this is equivalent
-    /// to End. In all other cases it is equivalent to Start.
+    /// 对于 `flex_direction` 为 `RowReverse` 或 `ColumnReverse` 的 flex 容器，这等同于 `End`。在其他所有情况下，这等同于 `Start`。
     FlexStart,
-    /// Items are packed towards the flex-relative end of the axis.
+    /// 各项向轴相对于 flex 而言的终点紧凑排列。
     ///
-    /// For flex containers with flex_direction RowReverse or ColumnReverse this is equivalent
-    /// to Start. In all other cases it is equivalent to End.
+    /// 对于 `flex_direction` 为 `RowReverse` 或 `ColumnReverse` 的 flex 容器，这等同于 `Start`。在其他所有情况下，这等同于 `End`。
     FlexEnd,
-    /// Items are centered around the middle of the axis
+    /// 各项围绕轴的中点居中。
     Center,
-    /// Items are stretched to fill the container
+    /// 各项拉伸以填满容器。
     Stretch,
-    /// The first and last items are aligned flush with the edges of the container (no gap)
-    /// The gap between items is distributed evenly.
+    /// 首项和末项与容器边缘齐平对齐（无间隙）。各项之间的间隙均匀分布。
     SpaceBetween,
-    /// The gap between the first and last items is exactly THE SAME as the gap between items.
-    /// The gaps are distributed evenly
+    /// 首项和末项与容器边缘之间的间隙与各项之间的间隙完全**相同**。各间隙均匀分布。
     SpaceEvenly,
-    /// The gap between the first and last items is exactly HALF the gap between items.
-    /// The gaps are distributed evenly in proportion to these ratios.
+    /// 首项和末项与容器边缘之间的间隙恰好是各项之间间隙的**一半**。各间隙按这些比例均匀分布。
     SpaceAround,
 }
 
-/// Sets the distribution of space between and around content items
-/// For Flexbox it controls alignment in the main axis
-/// For Grid it controls alignment in the inline axis
+/// 设置内容项之间及周围的空间分布。对于 Flexbox，它控制主轴上的对齐；对于 Grid，它控制行内轴上的对齐。
 ///
 /// [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content)
 pub type JustifyContent = AlignContent;
 
-/// Sets the layout used for the children of this node
+/// 设置此节点的子元素所使用的布局方式。
 ///
-/// The default values depends on on which feature flags are enabled. The order of precedence is: Flex, Grid, Block, None.
+/// 默认值取决于启用了哪些 feature flag。优先级顺序为：Flex、Grid、Block、None。
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum Display {
-    /// The children will follow the block layout algorithm
+    /// 子元素将遵循块布局算法。
     Block,
-    /// The children will follow the flexbox layout algorithm
+    /// 子元素将遵循弹性盒布局算法。
     #[default]
     Flex,
-    /// The children will follow the CSS Grid layout algorithm
+    /// 子元素将遵循 CSS Grid 布局算法。
     Grid,
-    /// The children will not be laid out, and will follow absolute positioning
+    /// 子元素将不参与布局，并遵循绝对定位。
     None,
 }
 
-/// Controls whether flex items are forced onto one line or can wrap onto multiple lines.
+/// 控制 flex 项是强制放在一行中，还是可以换行到多行。
 ///
-/// Defaults to [`FlexWrap::NoWrap`]
+/// 默认为 [`FlexWrap::NoWrap`]。
 ///
-/// [Specification](https://www.w3.org/TR/css-flexbox-1/#flex-wrap-property)
+/// [规范](https://www.w3.org/TR/css-flexbox-1/#flex-wrap-property)
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum FlexWrap {
-    /// Items will not wrap and stay on a single line
+    /// 各项不会换行，保持在单行中。
     #[default]
     NoWrap,
-    /// Items will wrap according to this item's [`FlexDirection`]
+    /// 各项将根据此元素的 [`FlexDirection`] 换行。
     Wrap,
-    /// Items will wrap in the opposite direction to this item's [`FlexDirection`]
+    /// 各项将沿与此元素的 [`FlexDirection`] 相反的方向换行。
     WrapReverse,
 }
 
-/// The direction of the flexbox layout main axis.
+/// 弹性盒布局主轴的方向。
 ///
-/// There are always two perpendicular layout axes: main (or primary) and cross (or secondary).
-/// Adding items will cause them to be positioned adjacent to each other along the main axis.
-/// By varying this value throughout your tree, you can create complex axis-aligned layouts.
+/// 始终有两条相互垂直的布局轴：主轴（或主方向）和交叉轴（或次方向）。添加项会使它们沿主轴相邻排列。在树的不同位置使用不同的值，可以创建复杂的轴对齐布局。
 ///
-/// Items are always aligned relative to the cross axis, and justified relative to the main axis.
+/// 各项始终相对于交叉轴对齐，并相对于主轴分布。
 ///
-/// The default behavior is [`FlexDirection::Row`].
+/// 默认行为是 [`FlexDirection::Row`]。
 ///
-/// [Specification](https://www.w3.org/TR/css-flexbox-1/#flex-direction-property)
+/// [规范](https://www.w3.org/TR/css-flexbox-1/#flex-direction-property)
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum FlexDirection {
-    /// Defines +x as the main axis
+    /// 将 +x 定义为主轴。
     ///
-    /// Items will be added from left to right in a row.
+    /// 项将按从左到右的顺序添加到一行中。
     #[default]
     Row,
-    /// Defines +y as the main axis
+    /// 将 +y 定义为主轴。
     ///
-    /// Items will be added from top to bottom in a column.
+    /// 项将按从上到下的顺序添加到一列中。
     Column,
-    /// Defines -x as the main axis
+    /// 将 -x 定义为主轴。
     ///
-    /// Items will be added from right to left in a row.
+    /// 项将按从右到左的顺序添加到一行中。
     RowReverse,
-    /// Defines -y as the main axis
+    /// 将 -y 定义为主轴。
     ///
-    /// Items will be added from bottom to top in a column.
+    /// 项将按从下到上的顺序添加到一列中。
     ColumnReverse,
 }
 
-/// How children overflowing their container should affect layout
+/// 溢出其容器的子元素应如何影响布局。
 ///
-/// In CSS the primary effect of this property is to control whether contents of a parent container that overflow that container should
-/// be displayed anyway, be clipped, or trigger the container to become a scroll container. However it also has secondary effects on layout,
-/// the main ones being:
+/// 在 CSS 中，此属性的主要作用是控制父容器中溢出该容器的内容是否仍应显示、被裁剪，还是触发容器成为滚动容器。不过它也会对布局产生次要影响，主要包括：
 ///
-///   - The automatic minimum size Flexbox/CSS Grid items with non-`Visible` overflow is `0` rather than being content based
-///   - `Overflow::Scroll` nodes have space in the layout reserved for a scrollbar (width controlled by the `scrollbar_width` property)
+///   - 对于 overflow 不为 `Visible` 的 Flexbox/CSS Grid 项，其自动最小大小为 `0`，而不是基于内容的大小。
+///   - `Overflow::Scroll` 节点会在布局中预留滚动条空间（宽度由 `scrollbar_width` 属性控制）。
 ///
-/// In Taffy, we only implement the layout related secondary effects as we are not concerned with drawing/painting. The amount of space reserved for
-/// a scrollbar is controlled by the `scrollbar_width` property. If this is `0` then `Scroll` behaves identically to `Hidden`.
+/// 在 Taffy 中，我们只实现与布局相关的次要影响，因为不涉及绘制。为滚动条预留的空间量由 `scrollbar_width` 属性控制。如果其为 `0`，那么 `Scroll` 的行为与 `Hidden` 完全相同。
 ///
 /// <https://developer.mozilla.org/en-US/docs/Web/CSS/overflow>
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum Overflow {
-    /// The automatic minimum size of this node as a flexbox/grid item should be based on the size of its content.
-    /// Content that overflows this node *should* contribute to the scroll region of its parent.
+    /// 此节点作为 flexbox/grid 项时，其自动最小大小应基于其内容的大小。溢出此节点的内容*应当*计入其父级的滚动区域。
     #[default]
     Visible,
-    /// The automatic minimum size of this node as a flexbox/grid item should be based on the size of its content.
-    /// Content that overflows this node should *not* contribute to the scroll region of its parent.
+    /// 此节点作为 flexbox/grid 项时，其自动最小大小应基于其内容的大小。溢出此节点的内容*不应*计入其父级的滚动区域。
     Clip,
-    /// The automatic minimum size of this node as a flexbox/grid item should be `0`.
-    /// Content that overflows this node should *not* contribute to the scroll region of its parent.
+    /// 此节点作为 flexbox/grid 项时，其自动最小大小应为 `0`。溢出此节点的内容*不应*计入其父级的滚动区域。
     Hidden,
-    /// The automatic minimum size of this node as a flexbox/grid item should be `0`. Additionally, space should be reserved
-    /// for a scrollbar. The amount of space reserved is controlled by the `scrollbar_width` property.
-    /// Content that overflows this node should *not* contribute to the scroll region of its parent.
+    /// 此节点作为 flexbox/grid 项时，其自动最小大小应为 `0`。此外，应为滚动条预留空间。预留的空间量由 `scrollbar_width` 属性控制。溢出此节点的内容*不应*计入其父级的滚动区域。
     Scroll,
 }
 
-/// The positioning strategy for this item.
+/// 此项的定位策略。
 ///
-/// This controls both how the origin is determined for the [`Style::position`] field,
-/// and whether or not the item will be controlled by flexbox's layout algorithm.
+/// 这既控制如何为此项的 [`Style::position`] 字段确定原点，也控制此项是否受 flexbox 布局算法控制。
 ///
-/// WARNING: this enum follows the behavior of [CSS's `position` property](https://developer.mozilla.org/en-US/docs/Web/CSS/position),
-/// which can be unintuitive.
+/// 警告：此枚举遵循 [CSS 的 `position` 属性](https://developer.mozilla.org/en-US/docs/Web/CSS/position) 的行为，可能不符合直觉。
 ///
-/// [`Position::Relative`] is the default value, in contrast to the default behavior in CSS.
+/// [`Position::Relative`] 是默认值，这与 CSS 的默认行为不同。
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize, JsonSchema)]
 // Copy of taffy::style type of the same name, to derive JsonSchema.
 pub enum Position {
-    /// The offset is computed relative to the final position given by the layout algorithm.
-    /// Offsets do not affect the position of any other items; they are effectively a correction factor applied at the end.
+    /// 偏移量相对于布局算法给出的最终位置计算。偏移量不会影响任何其他项的位置；它们实际上是在最后应用的修正因子。
     #[default]
     Relative,
-    /// The offset is computed relative to this item's closest positioned ancestor, if any.
-    /// Otherwise, it is placed relative to the origin.
-    /// No space is created for the item in the page layout, and its size will not be altered.
+    /// 偏移量相对于此项最近的已定位祖先（如果有）计算。否则，它相对于原点放置。页面布局中不会为此项创建空间，其大小也不会改变。
     ///
-    /// WARNING: to opt-out of layouting entirely, you must use [`Display::None`] instead on your [`Style`] object.
+    /// 警告：要完全退出布局，必须在 [`Style`] 对象上改用 [`Display::None`]。
     Absolute,
 }
 

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["WgpuBackend"],"struct":["CompositorGpuHint","CosmicTextSystem","DeviceErrorState","WgpuAtlas","WgpuContext","WgpuRenderer","WgpuSurfaceConfig","WgpuTextureInfo"],"type":["GpuContext"]};

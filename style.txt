@@ -1,0 +1,248 @@
+block 单独占据整行
+hidden 隐藏
+scrollbar_width 滚动条宽度
+aspect_ratio 宽高比
+aspect_square 正方形
+bg 背景色
+opacity 透明度
+visible 可见
+invisible 隐藏
+
+控制字符溢出时的行为
+whitespace_normal    默认行为，自动换行并可能溢出
+whitespace_nowrap    不换行并溢出
+text_ellipsis        不换行并在尾部添加 ...
+text_ellipsis_start  不换行并在头部添加 ...
+text_ellipsis_middle 不换行并在中间添加 ...
+text_overflow        与上面三个相同但可以指定缩略符号
+truncate             与 text_ellipsis 相同
+line_clamp           最多几行开始省略，无法配合 truncate
+
+文本对齐
+text_left   左
+text_center 中
+text_right  右
+text_align  通过枚举指定
+
+子元素排列方式
+flex             启用 flex 排列，默认水平排列
+flex_col         垂直排列
+flex_col_reverse 垂直倒序，从底部开始
+flex_row         水平排列
+flex_row_reverse 水平倒序，从右侧开始
+flex_wrap        子元素自动换行/列
+flex_wrap_reverse
+flex_nowrap
+
+控制父元素大小变化时，是否自动缩放以及和相邻元素的大小比例
+flex_none     默认，大小不变
+flex_1        自动缩放，空间足够时，两个 flex_1 的元素大小相同，不论其初始大小
+flex_auto     自动缩放，两个 flex_auto 的元素增长的宽或高相同，因此当两者初始大小不同时最终大小也不同
+flex_initial  指定大小后，只会自动缩小，直到刚好容纳其子元素为止
+flex_basis    指定初始大小
+flex_grow     增长比例
+flex_grow_0   不增长，相当于 flex_none
+flex_grow_1   增长比例 1
+flex_shrink   收缩比例
+flex_shrink_0 不收缩
+flex_shrink_1 收缩比例 1
+
+子元素位置
+items_start     水平排列时，所有子元素居上
+items_end       居中
+items_center    居下
+items_baseline  忽略 padding 后对齐
+items_stretch   缩放以占满高度
+justify_start   水平排列时，从左到右依次放置
+justify_end     靠右
+justify_center  居中
+justify_between 均匀分布，两端无空白
+justify_around  均匀分布，两端空白是间隙的一半
+justify_evenly  均匀分布，两端空白与间隙相同
+
+自动换行后，这些行在垂直空间上的分布
+content_normal
+content_center
+content_start
+content_end
+content_between
+content_around
+content_evenly
+content_stretch
+
+覆盖父元素的 items_start 等设置
+self_start
+self_end
+self_flex_start
+self_flex_end
+self_center
+self_baseline
+self_stretch
+
+文本样式
+text_style 返回可修改的文本样式
+text_color 颜色
+font_weight
+text_bg
+text_size 文本大小
+text_xs   文本大小，极小
+text_sm   文本大小，小
+text_base 文本大小，标准
+text_lg   文本大小，大
+text_xl   文本大小，极大
+text_2xl  文本大小，大大
+text_3xl  文本大小，大大大
+italic
+not_italic
+underline
+line_through
+下划线样式
+text_decoration_none 移除所有修饰
+text_decoration_color
+text_decoration_solid
+text_decoration_wavy 波浪线
+text_decoration_0 下划线宽度
+text_decoration_1
+text_decoration_2
+text_decoration_4
+text_decoration_8
+font_family
+font_features
+font
+line_height
+
+网格
+grid 子元素网格排列
+grid_cols 必须指定列数
+grid_cols_min_content 指定列数，但不会收缩到 0
+grid_cols_max_content 指定列数，但不会变宽
+grid_rows
+grid_rows_min_content
+grid_rows_max_content
+col_start 强制跳过某些位置，以放到第 n 列
+col_start_auto
+col_end
+col_end_auto
+col_span 跨过多少列
+col_span_full 单独一行
+row_start
+row_start_auto
+row_end
+row_end_auto
+row_span
+row_span_full
+
+##########################################################
+## num = 0..12|16|20|24|32|40|48|56|64|72|80|96|112|128 ##
+## per = 1/2, 1|2/3, 1..3/4, 1..4/5, 1|5/6, 1/12        ##
+##########################################################
+
+###### 大小 ######
+w(into_length)    直接指定宽度
+w_(num)           1个单位相当于4px
+w_(0|1|2|3)p5     p5多2px
+w_auto            自动
+w_px              1px
+w_full            占满
+w_(per)           按比例指定宽度，w_2_5 就是 2/5
+h_*               高度
+size_*            宽高1:1
+(min|max)_(w|h|size)_*
+
+###### 间隔 ######
+gap        直接指定具体间隔
+gap_(num)
+gap_(0|1|2|3)p5
+gap_px
+gap_full
+gap_x|y_*  水平/垂直间隔
+
+###### 圆角 ######
+rounded
+rounded_none
+rounded_xs      2px
+rounded_sm      4px
+rounded_md      6px
+rounded_lg      8px
+rounded_xl     12px
+rounded_2xl    16px
+rounded_3xl    24px
+rounded_full
+rounded_t|b|r|l|tl|tr|bl|br_* 分别是上线右左、左上...
+
+###### margin ######
+m
+m_(num)
+m_(0|1|2|3)p5
+m_auto
+m_px
+m_full
+m_(per)
+m(t|b|l|r|x|y)_*   上下左右、水平、垂直
+
+###### padding ######
+p
+p_(num)
+p_(0|1|2|3)p5
+p_(per)
+p(t|b|l|r|x|y)_*
+
+###### position ######
+relative
+absolute
+
+left
+left_(num|p5|per)
+right_*
+top_*
+bottom_*
+inset_*     四个方向
+
+###### overflow ######
+overflow_hidden
+overflow_x_hidden
+overflow_y_hidden
+
+###### 鼠标样式 ###### 大部分无效
+cursor
+cursor_default
+cursor_pointer
+cursor_text
+cursor_move
+cursor_not_allowed
+cursor_context_menu
+cursor_crosshair
+cursor_vertical_text
+cursor_alias
+cursor_copy
+cursor_no_drop
+cursor_grab
+cursor_grabbing
+cursor_ew_resize
+cursor_ns_resize
+cursor_nesw_resize
+cursor_nwse_resize
+cursor_col_resize
+cursor_row_resize
+cursor_n_resize
+cursor_e_resize
+cursor_s_resize
+cursor_w_resize
+
+###### 边框 ######
+border_color    必需颜色
+border          必需宽度
+border_(0..12|16|20|24|32)
+border_dashed   虚线
+border_t|b|l|r|x|y_*
+
+###### 阴影 ######
+shadow(self, shadows: Vec<BoxShadow>)
+shadow_none
+shadow_2xs
+shadow_xs
+shadow_sm
+shadow_md
+shadow_lg
+shadow_xl
+shadow_2xl

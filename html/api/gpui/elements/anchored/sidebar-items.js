@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AnchoredFitMode","AnchoredPositionMode"],"fn":["anchored"],"struct":["Anchored","AnchoredState"]};

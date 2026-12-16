@@ -74,14 +74,14 @@ impl<T: Clone + Send + 'static> CachedLoad<T> {
     }
 }
 
-/// An enum representing
+/// 表示资源的枚举。
 #[derive(Debug, PartialEq, Eq, Hash, Clone)]
 pub enum Resource {
-    /// This resource is at a given URI
+    /// 此资源位于给定的 URI。
     Uri(SharedUri),
-    /// This resource is at a given path in the file system
+    /// 此资源位于文件系统中的给定路径。
     Path(Arc<Path>),
-    /// This resource is embedded in the application binary
+    /// 此资源嵌入在应用程序二进制文件中。
     Embedded(SharedString),
 }
 
@@ -103,22 +103,22 @@ impl From<Arc<Path>> for Resource {
     }
 }
 
-/// A trait for asynchronous asset loading.
+/// 用于异步加载资源的 trait。
 pub trait Asset: 'static {
-    /// The source of the asset.
+    /// 资源的来源。
     type Source: Clone + Hash + Send;
 
-    /// The loaded asset
+    /// 已加载的资源。
     type Output: Clone + Send;
 
-    /// Load the asset asynchronously
+    /// 异步加载资源。
     fn load(
         source: Self::Source,
         cx: &mut App,
     ) -> impl Future<Output = Self::Output> + Send + 'static;
 }
 
-/// An asset Loader which logs the [`Err`] variant of a [`Result`] during loading
+/// 一种资源加载器，在加载过程中记录 [`Result`] 的 [`Err`] 变体。
 pub enum AssetLogger<T> {
     #[doc(hidden)]
     _Phantom(PhantomData<T>, &'static dyn crate::seal::Sealed),
@@ -143,7 +143,7 @@ where
     }
 }
 
-/// Use a quick, non-cryptographically secure hash function to get an identifier from data
+/// 使用快速、非加密安全的哈希函数从数据中获取标识符。
 pub fn hash<T: Hash>(data: &T) -> u64 {
     FxBuildHasher.hash_one(data)
 }

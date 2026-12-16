@@ -1,35 +1,23 @@
 ---
-title: Versioning and Releases
-description: Choose compatible GPUI crates and check for breaking changes.
+title: 版本与发布
+description: 选择兼容的 GPUI crate，并检查破坏性变更。
 ---
 
-# Versioning and Releases
+# 版本与发布
 
-Before you upgrade, check the release notes for changes to APIs your app uses.
-GPUI is pre-1.0, so releases can introduce breaking changes. When you look up
-an API on [docs.rs](https://docs.rs/gpui), select the version in your
-`Cargo.lock`. The link opens the latest release by default.
+升级之前，请检查发布说明中是否包含应用所用 API 的变更。GPUI 尚未到 1.0，因此发布版本可能引入破坏性变更。在 [docs.rs](https://docs.rs/gpui) 上查阅 API 时，请选择与 `Cargo.lock` 中一致的版本。该链接默认打开最新发布版本。
 
-## Read a version number {#version-numbers}
+## 解读版本号 {#version-numbers}
 
-Cargo versions have three parts: major, minor, and patch. Before 1.0, Cargo
-treats different nonzero minor versions as incompatible. For example, `0.2`
-in `Cargo.toml` allows `0.2.x` patches but not `0.3.0`.
+Cargo 版本分为三部分：主版本号、次版本号和修订号。在 1.0 之前，Cargo 将不同的非零次版本视为不兼容。例如，`Cargo.toml` 中的 `0.2` 允许 `0.2.x` 修订版本，但不允许 `0.3.0`。
 
-## Upgrade a desktop app {#upgrade}
+## 升级桌面应用 {#upgrade}
 
-`gpui` defines types such as `App` and `Window`; `gpui_platform` returns an
-application built for your OS. Upgrade these dependencies together using the
-pair specified for the release. Mixing incompatible copies of `gpui` can give
-you two distinct Rust types named `App` in the same build. Use `cargo tree -d`
-to check for duplicate versions.
+`gpui` 定义了 `App` 和 `Window` 等类型；`gpui_platform` 返回为你的操作系统构建的应用程序。请使用该版本指定的配对，一起升级这些依赖。混用不兼容的 `gpui` 副本可能导致同一构建中出现两个名为 `App` 的不同 Rust 类型。使用 `cargo tree -d` 检查是否存在重复版本。
 
-## Find a release {#releases}
+## 查找发布版本 {#releases}
 
-Check the
-[GPUI repository's releases](https://github.com/zed-industries/gpui/releases)
-for release notes and [crates.io](https://crates.io/crates/gpui/versions) for
-published versions. To see what the next release will contain, read the
-**Unreleased** section of
-[`RELEASE_NOTES.md`](https://github.com/zed-industries/gpui/blob/main/RELEASE_NOTES.md).
-After updating your lockfile, build and run your app on each platform you ship.
+查看
+[GPUI 仓库的 releases](https://github.com/zed-industries/gpui/releases)
+以获取发布说明，并在 [crates.io](https://crates.io/crates/gpui/versions) 查看已发布版本。要了解下一个版本将包含什么，请阅读
+[`RELEASE_NOTES.md`](https://github.com/zed-industries/gpui/blob/main/RELEASE_NOTES.md) 的 **Unreleased** 部分。更新锁文件后，在你会发布的每个平台上构建并运行应用。

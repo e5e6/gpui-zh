@@ -1,19 +1,8 @@
-//! Div is the central, reusable element that most GPUI trees will be built from.
-//! It functions as a container for other elements, and provides a number of
-//! useful features for laying out and styling its children as well as binding
-//! mouse events and action handlers. It is meant to be similar to the HTML `<div>`
-//! element, but for GPUI.
+//! Div 是大多数 GPUI 树都会构建于其上的核心可复用元素。它用作其他元素的容器，并提供许多用于布局和样式化其子元素、绑定鼠标事件和动作处理器的实用功能。它旨在类似于 HTML 的 `<div>` 元素，但专为 GPUI 设计。
 //!
-//! # Build your own div
+//! # 构建你自己的 div
 //!
-//! GPUI does not directly provide APIs for stateful, multi step events like `click`
-//! and `drag`. We want GPUI users to be able to build their own abstractions for
-//! their own needs. However, as a UI framework, we're also obliged to provide some
-//! building blocks to make the process of building your own elements easier.
-//! For this we have the [`Interactivity`] and the [`StyleRefinement`] structs, as well
-//! as several associated traits. Together, these provide the full suite of Dom-like events
-//! and Tailwind-like styling that you can use to build your own custom elements. Div is
-//! constructed by combining these two systems into an all-in-one element.
+//! GPUI 并不直接为 `click` 和 `drag` 这类有状态的多步事件提供 API。我们希望 GPUI 用户能够针对自己的需求构建自己的抽象。然而，作为一个 UI 框架，我们也有义务提供一些构建块，让构建自定义元素的过程更容易。为此，我们提供了 [`Interactivity`] 和 [`StyleRefinement`] 结构体，以及若干相关 trait。它们共同提供了完整的类 DOM 事件和类 Tailwind 样式，你可以用它们来构建自己的自定义元素。Div 正是通过将这两个系统组合成一个一体化元素而构建的。
 
 use crate::{
     Action, AnyDrag, AnyElement, AnyTooltip, AnyView, App, BackGestureEvent, Bounds, ClickEvent,
@@ -52,29 +41,28 @@ const DRAG_THRESHOLD: f64 = 2.;
 const DEFAULT_TOOLTIP_SHOW_DELAY: Duration = Duration::from_millis(500);
 const HOVERABLE_TOOLTIP_HIDE_DELAY: Duration = Duration::from_millis(500);
 
-/// The styling information for a given group.
+/// 给定组的样式信息。
 pub struct GroupStyle {
-    /// The identifier for this group.
+    /// 该组的标识符。
     pub group: SharedString,
 
-    /// The specific style refinement that this group would apply
-    /// to its children.
+    /// 该组将应用于其子元素的具体样式细化。
     pub style: Box<StyleRefinement>,
 }
 
-/// An event for when a drag is moving over this element, with the given state type.
+/// 当拖拽在给定状态类型的该元素上移动时触发的事件。
 pub struct DragMoveEvent<T> {
-    /// The mouse move event that triggered this drag move event.
+    /// 触发此拖拽移动事件的鼠标移动事件。
     pub event: MouseMoveEvent,
 
-    /// The bounds of this element.
+    /// 该元素的边界。
     pub bounds: Bounds<Pixels>,
     drag: PhantomData<T>,
     dragged_item: Arc<dyn Any>,
 }
 
 impl<T: 'static> DragMoveEvent<T> {
-    /// Returns the drag state for this event.
+    /// 返回此事件的拖拽状态。
     pub fn drag<'b>(&self, cx: &'b App) -> &'b T {
         cx.active_drag
             .as_ref()
@@ -82,14 +70,14 @@ impl<T: 'static> DragMoveEvent<T> {
             .expect("DragMoveEvent is only valid when the stored active drag is of the same type.")
     }
 
-    /// An item that is about to be dropped.
+    /// 即将被拖放的项目。
     pub fn dragged_item(&self) -> &dyn Any {
         self.dragged_item.as_ref()
     }
 }
 
 impl Interactivity {
-    /// Create an `Interactivity`, capturing the caller location in debug mode.
+    /// 创建一个 `Interactivity`，在调试模式下捕获调用者位置。
     #[cfg(any(feature = "inspector", debug_assertions))]
     #[track_caller]
     pub fn new() -> Interactivity {
@@ -99,13 +87,13 @@ impl Interactivity {
         }
     }
 
-    /// Create an `Interactivity`, capturing the caller location in debug mode.
+    /// 创建一个 `Interactivity`，在调试模式下捕获调用者位置。
     #[cfg(not(any(feature = "inspector", debug_assertions)))]
     pub fn new() -> Interactivity {
         Interactivity::default()
     }
 
-    /// Gets the source location of construction. Returns `None` when not in debug mode.
+    /// 获取构建时的源代码位置。非调试模式下返回 `None`。
     pub fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
         #[cfg(any(feature = "inspector", debug_assertions))]
         {
@@ -118,10 +106,9 @@ impl Interactivity {
         }
     }
 
-    /// Bind the given callback to the mouse down event for the given mouse button, during the bubble phase.
-    /// The imperative API equivalent of [`InteractiveElement::on_mouse_down`].
+    /// 在冒泡阶段将给定回调绑定到给定鼠标按钮的鼠标按下事件。这是 [`InteractiveElement::on_mouse_down`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to the view state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_down(
         &mut self,
         button: MouseButton,
@@ -138,10 +125,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse down event for any button, during the capture phase.
-    /// The imperative API equivalent of [`InteractiveElement::capture_any_mouse_down`].
+    /// 在捕获阶段将给定回调绑定到任意按钮的鼠标按下事件。这是 [`InteractiveElement::capture_any_mouse_down`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_any_mouse_down(
         &mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -154,10 +140,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse down event for any button, during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_any_mouse_down`].
+    /// 在冒泡阶段将给定回调绑定到任意按钮的鼠标按下事件。这是 [`InteractiveElement::on_any_mouse_down`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_any_mouse_down(
         &mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -170,10 +155,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse pressure event, during the bubble phase
-    /// the imperative API equivalent to [`InteractiveElement::on_mouse_pressure`].
+    /// 在冒泡阶段将给定回调绑定到鼠标压力事件，这是 [`InteractiveElement::on_mouse_pressure`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_pressure(
         &mut self,
         listener: impl Fn(&MousePressureEvent, &mut Window, &mut App) + 'static,
@@ -186,10 +170,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse pressure event, during the capture phase
-    /// the imperative API equivalent to [`InteractiveElement::on_mouse_pressure`].
+    /// 在捕获阶段将给定回调绑定到鼠标压力事件，这是 [`InteractiveElement::on_mouse_pressure`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_mouse_pressure(
         &mut self,
         listener: impl Fn(&MousePressureEvent, &mut Window, &mut App) + 'static,
@@ -202,10 +185,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse up event for the given button, during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_mouse_up`].
+    /// 在冒泡阶段将给定回调绑定到给定按钮的鼠标抬起事件。这是 [`InteractiveElement::on_mouse_up`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_up(
         &mut self,
         button: MouseButton,
@@ -222,10 +204,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse up event for any button, during the capture phase.
-    /// The imperative API equivalent to [`InteractiveElement::capture_any_mouse_up`].
+    /// 在捕获阶段将给定回调绑定到任意按钮的鼠标抬起事件。这是 [`InteractiveElement::capture_any_mouse_up`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_any_mouse_up(
         &mut self,
         listener: impl Fn(&MouseUpEvent, &mut Window, &mut App) + 'static,
@@ -238,10 +219,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse up event for any button, during the bubble phase.
-    /// The imperative API equivalent to [`Interactivity::on_any_mouse_up`].
+    /// 在冒泡阶段将给定回调绑定到任意按钮的鼠标抬起事件。这是 [`Interactivity::on_any_mouse_up`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_any_mouse_up(
         &mut self,
         listener: impl Fn(&MouseUpEvent, &mut Window, &mut App) + 'static,
@@ -254,11 +234,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse down event, on any button, during the capture phase,
-    /// when the mouse is outside of the bounds of this element.
-    /// The imperative API equivalent to [`InteractiveElement::on_mouse_down_out`].
+    /// 在捕获阶段，当鼠标位于该元素边界之外时，将给定回调绑定到任意按钮的鼠标按下事件。这是 [`InteractiveElement::on_mouse_down_out`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_down_out(
         &mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -274,11 +252,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse up event, for the given button, during the capture phase,
-    /// when the mouse is outside of the bounds of this element.
-    /// The imperative API equivalent to [`InteractiveElement::on_mouse_up_out`].
+    /// 在捕获阶段，当鼠标位于该元素边界之外时，将给定回调绑定到给定按钮的鼠标抬起事件。这是 [`InteractiveElement::on_mouse_up_out`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_up_out(
         &mut self,
         button: MouseButton,
@@ -295,10 +271,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse move event, during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_mouse_move`].
+    /// 在冒泡阶段将给定回调绑定到鼠标移动事件。这是 [`InteractiveElement::on_mouse_move`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_move(
         &mut self,
         listener: impl Fn(&MouseMoveEvent, &mut Window, &mut App) + 'static,
@@ -311,10 +286,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse exit event, during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_mouse_exit`].
+    /// 在冒泡阶段将给定回调绑定到鼠标离开事件。这是 [`InteractiveElement::on_mouse_exit`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_mouse_exit(
         &mut self,
         listener: impl Fn(&MouseExitEvent, &mut Window, &mut App) + 'static,
@@ -327,13 +301,11 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to [`FileDropEvent::Exited`] when a platform file drag
-    /// leaves this element's window while the element is hovered.
+    /// 当平台文件拖拽在元素处于悬停状态时离开该元素所在的窗口时，将给定回调绑定到 [`FileDropEvent::Exited`]。
     ///
-    /// This is a window-local exit event, not notification that the platform drag session ended.
-    /// The imperative API equivalent to [`InteractiveElement::on_file_drop_exit`].
+    /// 这是窗口内部的离开事件，并非平台拖拽会话结束的通知。这是 [`InteractiveElement::on_file_drop_exit`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_file_drop_exit(
         &mut self,
         listener: impl Fn(&FileDropEvent, &mut Window, &mut App) + 'static,
@@ -349,13 +321,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to the mouse drag event of the given type. Note that this
-    /// will be called for all move events, inside or outside of this element, as long as the
-    /// drag was started with this element under the mouse. Useful for implementing draggable
-    /// UIs that don't conform to a drag and drop style interaction, like resizing.
-    /// The imperative API equivalent to [`InteractiveElement::on_drag_move`].
+    /// 将给定回调绑定到给定类型的鼠标拖拽事件。注意，只要拖拽是在鼠标位于该元素上时开始的，无论鼠标移动发生在此元素内部还是外部，所有移动事件都会调用该回调。这对于实现不符合拖放式交互的可拖拽 UI（例如调整大小）很有用。这是 [`InteractiveElement::on_drag_move`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_drag_move<T>(
         &mut self,
         listener: impl Fn(&DragMoveEvent<T>, &mut Window, &mut App) + 'static,
@@ -382,10 +350,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to scroll events during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_scroll`].
+    /// 在冒泡阶段将给定回调绑定到滚动事件。这是 [`InteractiveElement::on_scroll`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_scroll(&mut self, listener: impl Fn(&ScrollEvent, &mut Window, &mut App) + 'static) {
         self.scroll_listeners
             .push(Box::new(move |event, phase, hitbox, window, cx| {
@@ -395,7 +362,7 @@ impl Interactivity {
             }));
     }
 
-    /// The former name of [`Interactivity::on_scroll`].
+    /// [`Interactivity::on_scroll`] 的旧名称。
     #[deprecated(note = "renamed to `on_scroll`")]
     pub fn on_scroll_wheel(
         &mut self,
@@ -404,9 +371,9 @@ impl Interactivity {
         self.on_scroll(listener);
     }
 
-    /// Bind the given callback to pinch gesture events during the bubble phase.
+    /// 在冒泡阶段将给定回调绑定到捏合手势事件。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_pinch(&mut self, listener: impl Fn(&PinchEvent, &mut Window, &mut App) + 'static) {
         self.pinch_listeners
             .push(Box::new(move |event, phase, hitbox, window, cx| {
@@ -416,10 +383,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to back-navigation gestures that start over this element.
-    /// The imperative API equivalent to [`InteractiveElement::on_back_gesture`].
+    /// 将给定回调绑定到从该元素上开始的后退导航手势。这是 [`InteractiveElement::on_back_gesture`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_back_gesture(
         &mut self,
         listener: impl Fn(&BackGestureEvent, &mut Window, &mut App) + 'static,
@@ -434,9 +400,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to pinch gesture events during the capture phase.
+    /// 在捕获阶段将给定回调绑定到捏合手势事件。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_pinch(
         &mut self,
         listener: impl Fn(&PinchEvent, &mut Window, &mut App) + 'static,
@@ -451,10 +417,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to an action dispatch during the capture phase.
-    /// The imperative API equivalent to [`InteractiveElement::capture_action`].
+    /// 在捕获阶段将给定回调绑定到动作分派。这是 [`InteractiveElement::capture_action`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_action<A: Action>(
         &mut self,
         listener: impl Fn(&A, &mut Window, &mut App) + 'static,
@@ -472,10 +437,9 @@ impl Interactivity {
         ));
     }
 
-    /// Bind the given callback to an action dispatch during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_action`].
+    /// 在冒泡阶段将给定回调绑定到动作分派。这是 [`InteractiveElement::on_action`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[track_caller]
     #[inline(always)]
     pub fn on_action<A: Action>(&mut self, listener: impl Fn(&A, &mut Window, &mut App) + 'static) {
@@ -490,12 +454,9 @@ impl Interactivity {
         ));
     }
 
-    /// Bind the given callback to an action dispatch, based on a dynamic action parameter
-    /// instead of a type parameter. Useful for component libraries that want to expose
-    /// action bindings to their users.
-    /// The imperative API equivalent to [`InteractiveElement::on_boxed_action`].
+    /// 基于动态动作参数而非类型参数，将给定回调绑定到动作分派。这对于希望向用户暴露动作绑定的组件库很有用。这是 [`InteractiveElement::on_boxed_action`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_boxed_action(
         &mut self,
         action: &dyn Action,
@@ -512,10 +473,9 @@ impl Interactivity {
         ));
     }
 
-    /// Bind the given callback to key down events during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_key_down`].
+    /// 在冒泡阶段将给定回调绑定到按键按下事件。这是 [`InteractiveElement::on_key_down`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_key_down(
         &mut self,
         listener: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
@@ -528,10 +488,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to key down events during the capture phase.
-    /// The imperative API equivalent to [`InteractiveElement::capture_key_down`].
+    /// 在捕获阶段将给定回调绑定到按键按下事件。这是 [`InteractiveElement::capture_key_down`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_key_down(
         &mut self,
         listener: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
@@ -544,10 +503,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to key up events during the bubble phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_key_up`].
+    /// 在冒泡阶段将给定回调绑定到按键抬起事件。这是 [`InteractiveElement::on_key_up`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_key_up(&mut self, listener: impl Fn(&KeyUpEvent, &mut Window, &mut App) + 'static) {
         self.key_up_listeners
             .push(Box::new(move |event, phase, window, cx| {
@@ -557,10 +515,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to key up events during the capture phase.
-    /// The imperative API equivalent to [`InteractiveElement::on_key_up`].
+    /// 在捕获阶段将给定回调绑定到按键抬起事件。这是 [`InteractiveElement::on_key_up`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn capture_key_up(
         &mut self,
         listener: impl Fn(&KeyUpEvent, &mut Window, &mut App) + 'static,
@@ -573,10 +530,9 @@ impl Interactivity {
             }));
     }
 
-    /// Bind the given callback to modifiers changing events.
-    /// The imperative API equivalent to [`InteractiveElement::on_modifiers_changed`].
+    /// 将给定回调绑定到修饰键变化事件。这是 [`InteractiveElement::on_modifiers_changed`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_modifiers_changed(
         &mut self,
         listener: impl Fn(&ModifiersChangedEvent, &mut Window, &mut App) + 'static,
@@ -584,10 +540,9 @@ impl Interactivity {
         self.modifiers_changed_listeners.push(Box::new(listener));
     }
 
-    /// Bind the given callback to drop events of the given type, whether or not the drag started on this element.
-    /// The imperative API equivalent to [`InteractiveElement::on_drop`].
+    /// 将给定回调绑定到给定类型的拖放事件，无论拖拽是否从该元素上开始。这是 [`InteractiveElement::on_drop`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_drop<T: 'static>(&mut self, listener: impl Fn(&T, &mut Window, &mut App) + 'static) {
         self.drop_listeners.push((
             TypeId::of::<T>(),
@@ -597,8 +552,7 @@ impl Interactivity {
         ));
     }
 
-    /// Use the given predicate to determine whether or not a drop event should be dispatched to this element.
-    /// The imperative API equivalent to [`InteractiveElement::can_drop`].
+    /// 使用给定谓词判断是否应向该元素分派拖放事件。这是 [`InteractiveElement::can_drop`] 的命令式 API 等价形式。
     pub fn can_drop(
         &mut self,
         predicate: impl Fn(&dyn Any, &mut Window, &mut App) -> bool + 'static,
@@ -606,10 +560,9 @@ impl Interactivity {
         self.can_drop_predicate = Some(Box::new(predicate));
     }
 
-    /// Bind the given callback to click events of this element.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::on_click`].
+    /// 将给定回调绑定到该元素的点击事件。这是 [`StatefulInteractiveElement::on_click`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[inline(always)]
     pub fn on_click(&mut self, listener: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static)
     where
@@ -618,10 +571,9 @@ impl Interactivity {
         self.click_listeners.push(Rc::new(listener));
     }
 
-    /// Bind the given callback to non-primary click events of this element.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::on_aux_click`].
+    /// 将给定回调绑定到该元素的非主按钮点击事件。这是 [`StatefulInteractiveElement::on_aux_click`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_aux_click(&mut self, listener: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static)
     where
         Self: Sized,
@@ -629,12 +581,9 @@ impl Interactivity {
         self.aux_click_listeners.push(Rc::new(listener));
     }
 
-    /// On drag initiation, this callback will be used to create a new view to render the dragged value for a
-    /// drag and drop operation. This API should also be used as the equivalent of 'on drag start' with
-    /// the [`Self::on_drag_move`] API.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::on_drag`].
+    /// 拖拽开始时，将使用此回调创建一个新视图来渲染拖放操作中被拖拽的值。该 API 也应当与 [`Self::on_drag_move`] API 配合，作为“拖拽开始”的等价形式。这是 [`StatefulInteractiveElement::on_drag`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_drag<T, W>(
         &mut self,
         value: T,
@@ -657,10 +606,7 @@ impl Interactivity {
         });
     }
 
-    /// Registers a callback resolving a payload to offer the platform if a drag started by this
-    /// element leaves the window. It is invoked at most once per drag gesture, when the pointer
-    /// exits the viewport. Must be called after [`Self::on_drag`], with the same dragged value
-    /// type `T`.
+    /// 注册一个回调，用于解析当此元素发起的拖拽离开窗口时要提供给平台的负载。每次拖拽手势最多调用一次，在指针退出视口时调用。必须在 [`Self::on_drag`] 之后调用，并使用相同的被拖拽值类型 `T`。
     pub fn external_drag_payload<T>(
         &mut self,
         resolver: impl Fn(&T, &mut Window, &mut App) -> Option<ExternalDragPayload> + 'static,
@@ -685,16 +631,11 @@ impl Interactivity {
         }));
     }
 
-    /// Bind the given callback on the hover start and end events of this element. Note that the boolean
-    /// passed to the callback is true when the hover starts and false when it ends.
-    /// Transitions caused by layout changes under a stationary mouse also invoke the callback.
+    /// 将给定回调绑定到该元素的悬停开始和结束事件。注意，传递给回调的布尔值在悬停开始时为 true，结束时为 false。由静止鼠标下方布局变化引起的转换也会调用该回调。
     ///
-    /// By default, keyboard input suppresses hover until the next mouse move, mouse down, or touch. Set
-    /// [`HoverListenerMode::InputModalityIndependent`] with [`Self::hover_listener_mode`] to
-    /// continue hit-testing hover after keyboard input.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::on_hover`].
+    /// 默认情况下，键盘输入会抑制悬停，直到下一次鼠标移动、鼠标按下或触摸。使用 [`Self::hover_listener_mode`] 设置 [`HoverListenerMode::InputModalityIndependent`]，以在键盘输入后继续对悬停进行命中测试。这是 [`StatefulInteractiveElement::on_hover`] 的命令式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     pub fn on_hover(&mut self, listener: impl Fn(&bool, &mut Window, &mut App) + 'static)
     where
         Self: Sized,
@@ -706,9 +647,7 @@ impl Interactivity {
         self.hover_listener = Some(Box::new(listener));
     }
 
-    /// Sets how [`Self::on_hover`] responds to key presses while the mouse is stationary.
-    /// This affects only the hover listener, not hover styles or tooltips. The imperative API
-    /// equivalent to [`StatefulInteractiveElement::hover_listener_mode`].
+    /// 设置 [`Self::on_hover`] 在鼠标静止时如何响应按键。这仅影响悬停监听器，不影响悬停样式或工具提示。这是 [`StatefulInteractiveElement::hover_listener_mode`] 的命令式 API 等价形式。
     pub fn hover_listener_mode(&mut self, mode: HoverListenerMode)
     where
         Self: Sized,
@@ -716,8 +655,7 @@ impl Interactivity {
         self.hover_listener_mode = mode;
     }
 
-    /// Constructs a tooltip when the element is hovered or long-pressed.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::tooltip`].
+    /// 在元素被悬停或长按时构建工具提示。这是 [`StatefulInteractiveElement::tooltip`] 的命令式 API 等价形式。
     pub fn tooltip(&mut self, build_tooltip: impl Fn(&mut Window, &mut App) -> AnyView + 'static)
     where
         Self: Sized,
@@ -732,9 +670,7 @@ impl Interactivity {
         });
     }
 
-    /// Constructs a tooltip when the element is hovered or long-pressed.
-    /// The tooltip itself is also hoverable and won't disappear when the user moves the mouse into
-    /// the tooltip. The imperative API equivalent to [`StatefulInteractiveElement::hoverable_tooltip`].
+    /// 在元素被悬停或长按时构建工具提示。工具提示本身也可悬停，当用户将鼠标移入工具提示时不会消失。这是 [`StatefulInteractiveElement::hoverable_tooltip`] 的命令式 API 等价形式。
     pub fn hoverable_tooltip(
         &mut self,
         build_tooltip: impl Fn(&mut Window, &mut App) -> AnyView + 'static,
@@ -751,32 +687,28 @@ impl Interactivity {
         });
     }
 
-    /// Sets the delay before this element's tooltip is shown on hover.
+    /// 设置悬停时显示此元素工具提示之前的延迟。
     ///
-    /// Touch long presses show the tooltip immediately once the gesture is recognized.
-    /// The imperative API equivalent to [`StatefulInteractiveElement::tooltip_show_delay`].
+    /// 触摸长按在手势被识别后会立即显示工具提示。这是 [`StatefulInteractiveElement::tooltip_show_delay`] 的命令式 API 等价形式。
     pub fn tooltip_show_delay(&mut self, delay: Duration) {
         self.tooltip_show_delay = Some(delay);
     }
 
-    /// Block the mouse from all interactions with elements behind this element's hitbox. Typically
-    /// `block_mouse_except_scroll` should be preferred.
+    /// 阻止鼠标与此元素命中框后方的元素进行任何交互。通常应优先使用 `block_mouse_except_scroll`。
     ///
-    /// The imperative API equivalent to [`InteractiveElement::occlude`]
+    /// 这是 [`InteractiveElement::occlude`] 的命令式 API 等价形式
     pub fn occlude_mouse(&mut self) {
         self.hitbox_behavior = HitboxBehavior::BlockMouse;
     }
 
-    /// Set the bounds of this element as a window control area for the platform window.
-    /// The imperative API equivalent to [`InteractiveElement::window_control_area`]
+    /// 将此元素的边界设置为平台窗口的窗口控制区域。这是 [`InteractiveElement::window_control_area`] 的命令式 API 等价形式
     pub fn window_control_area(&mut self, area: WindowControlArea) {
         self.window_control = Some(area);
     }
 
-    /// Block non-scroll mouse interactions with elements behind this element's hitbox.
-    /// The imperative API equivalent to [`InteractiveElement::block_mouse_except_scroll`].
+    /// 阻止与此元素命中框后方元素的非滚动鼠标交互。这是 [`InteractiveElement::block_mouse_except_scroll`] 的命令式 API 等价形式。
     ///
-    /// See [`Hitbox::is_hovered`] for details.
+    /// 详情参见 [`Hitbox::is_hovered`]。
     pub fn block_mouse_except_scroll(&mut self) {
         self.hitbox_behavior = HitboxBehavior::BlockMouseExceptScroll;
     }
@@ -786,49 +718,40 @@ impl Interactivity {
     }
 }
 
-/// A trait for elements that want to use the standard GPUI event handlers that don't
-/// require any state.
+/// 用于希望使用不依赖任何状态的标准 GPUI 事件处理器的元素的 trait。
 pub trait InteractiveElement: Sized {
-    /// Retrieve the interactivity state associated with this element
+    /// 获取与此元素关联的交互状态
     fn interactivity(&mut self) -> &mut Interactivity;
 
-    /// Assign this element to a group of elements that can be styled together
+    /// 将此元素分配到可一起样式化的元素组
     fn group(mut self, group: impl Into<SharedString>) -> Self {
         self.interactivity().group = Some(group.into());
         self
     }
 
-    /// Assign this element an ID, so that it can be used with interactivity
+    /// 为此元素分配一个 ID，以便它可以用于交互
     fn id(mut self, id: impl Into<ElementId>) -> Stateful<Self> {
         self.interactivity().element_id = Some(id.into());
 
         Stateful { element: self }
     }
 
-    /// Track the focus state of the given focus handle on this element.
-    /// If the focus handle is focused by the application, this element will
-    /// apply its focused styles.
+    /// 在此元素上跟踪给定焦点句柄的焦点状态。如果应用程序聚焦了该焦点句柄，此元素将应用其聚焦样式。
     fn track_focus(mut self, focus_handle: &FocusHandle) -> Self {
         self.interactivity().focusable = true;
         self.interactivity().tracked_focus_handle = Some(focus_handle.clone());
         self
     }
 
-    /// Set whether this element is a tab stop.
+    /// 设置此元素是否为制表位。
     ///
-    /// When false, the element remains in tab-index order but cannot be reached via keyboard navigation.
-    /// Useful for container elements: focus the container, then call `window.focus_next(cx)` to focus
-    /// the first tab stop inside it while having the container element itself be unreachable via the keyboard.
-    /// Should only be used with `tab_index`.
+    /// 为 false 时，元素仍保留在制表索引顺序中，但无法通过键盘导航到达。对于容器元素很有用：聚焦容器，然后调用 `window.focus_next(cx)` 来聚焦其内部的第一个制表位，同时使容器元素本身无法通过键盘到达。只应与 `tab_index` 一起使用。
     fn tab_stop(mut self, tab_stop: bool) -> Self {
         self.interactivity().tab_stop = tab_stop;
         self
     }
 
-    /// Set index of the tab stop order, and set this node as a tab stop.
-    /// This will default the element to being a tab stop. See [`Self::tab_stop`] for more information.
-    /// This should only be used in conjunction with `tab_group`
-    /// in order to not interfere with the tab index of other elements.
+    /// 设置制表位顺序的索引，并将此节点设为制表位。这会将元素默认为制表位。更多信息参见 [`Self::tab_stop`]。只应与 `tab_group` 一起使用，以免干扰其他元素的制表索引。
     fn tab_index(mut self, index: isize) -> Self {
         self.interactivity().focusable = true;
         self.interactivity().tab_index = Some(index);
@@ -836,10 +759,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Designate this div as a "tab group". Tab groups have their own location in the tab-index order,
-    /// but for children of the tab group, the tab index is reset to 0. This can be useful for swapping
-    /// the order of tab stops within the group, without having to renumber all the tab stops in the whole
-    /// application.
+    /// 将此 div 指定为“制表组”。制表组在制表索引顺序中有自己的位置，但对于制表组的子元素，制表索引会重置为 0。这对于交换组内制表位的顺序而无需重新编号整个应用程序中的所有制表位非常有用。
     fn tab_group(mut self) -> Self {
         self.interactivity().tab_group = true;
         if self.interactivity().tab_index.is_none() {
@@ -848,8 +768,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Set the keymap context for this element. This will be used to determine
-    /// which action to dispatch from the keymap.
+    /// 设置此元素的键位映射上下文。它用于确定从键位映射分派哪个动作。
     fn key_context<C, E>(mut self, key_context: C) -> Self
     where
         C: TryInto<KeyContext, Error = E>,
@@ -861,7 +780,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Apply the given style to this element when the mouse hovers over it
+    /// 当鼠标悬停在此元素上时，将给定样式应用于此元素
     fn hover(mut self, f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self {
         debug_assert!(
             self.interactivity().hover_style.is_none(),
@@ -871,7 +790,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Apply the given style to this element when the mouse hovers over a group member
+    /// 当鼠标悬停在组成员上时，将给定样式应用于此元素
     fn group_hover(
         mut self,
         group_name: impl Into<SharedString>,
@@ -884,10 +803,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse down event for the given mouse button.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_down`].
+    /// 将给定回调绑定到给定鼠标按钮的鼠标按下事件。这是 [`Interactivity::on_mouse_down`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to the view state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[inline(always)]
     fn on_mouse_down(
         mut self,
@@ -898,34 +816,27 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Set a key that can be used to look up this element's bounds
-    /// in the [`crate::VisualTestContext::debug_bounds`] map.
+    /// 设置一个键，可用于在 [`crate::VisualTestContext::debug_bounds`] 映射中查找此元素的边界。
     ///
-    /// Selectors are only recorded in debug builds with the `test-support`
-    /// feature. Elsewhere this is a no-op, so `test-support` can stay enabled
-    /// in release builds without the per-frame cost.
+    /// 选择器仅在启用 `test-support` 特性的调试构建中记录。在其他情况下不执行任何操作，因此可以在发布构建中保持启用 `test-support`，而不会产生每帧开销。
     #[cfg(any(test, all(debug_assertions, feature = "test-support")))]
     fn debug_selector(mut self, f: impl FnOnce() -> String) -> Self {
         self.interactivity().debug_selector = Some(f());
         self
     }
 
-    /// Set a key that can be used to look up this element's bounds
-    /// in the [`crate::VisualTestContext::debug_bounds`] map.
+    /// 设置一个键，可用于在 [`crate::VisualTestContext::debug_bounds`] 映射中查找此元素的边界。
     ///
-    /// Selectors are only recorded in debug builds with the `test-support`
-    /// feature. Elsewhere this is a no-op, so `test-support` can stay enabled
-    /// in release builds without the per-frame cost.
+    /// 选择器仅在启用 `test-support` 特性的调试构建中记录。在其他情况下不执行任何操作，因此可以在发布构建中保持启用 `test-support`，而不会产生每帧开销。
     #[cfg(not(any(test, all(debug_assertions, feature = "test-support"))))]
     #[inline]
     fn debug_selector(self, _: impl FnOnce() -> String) -> Self {
         self
     }
 
-    /// Bind the given callback to the mouse down event for any button, during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::capture_any_mouse_down`].
+    /// 在捕获阶段将给定回调绑定到任意按钮的鼠标按下事件。这是 [`Interactivity::capture_any_mouse_down`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_any_mouse_down(
         mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -934,10 +845,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse down event for any button, during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::on_any_mouse_down`].
+    /// 在捕获阶段将给定回调绑定到任意按钮的鼠标按下事件。这是 [`Interactivity::on_any_mouse_down`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_any_mouse_down(
         mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -946,10 +856,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse up event for the given button, during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_up`].
+    /// 在冒泡阶段将给定回调绑定到给定按钮的鼠标抬起事件。这是 [`Interactivity::on_mouse_up`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_up(
         mut self,
         button: MouseButton,
@@ -959,10 +868,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse up event for any button, during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::capture_any_mouse_up`].
+    /// 在捕获阶段将给定回调绑定到任意按钮的鼠标抬起事件。这是 [`Interactivity::capture_any_mouse_up`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_any_mouse_up(
         mut self,
         listener: impl Fn(&MouseUpEvent, &mut Window, &mut App) + 'static,
@@ -971,10 +879,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse pressure event, during the bubble phase
-    /// the fluent API equivalent to [`Interactivity::on_mouse_pressure`]
+    /// 在冒泡阶段将给定回调绑定到鼠标压力事件，这是 [`Interactivity::on_mouse_pressure`] 的流式 API 等价形式
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_pressure(
         mut self,
         listener: impl Fn(&MousePressureEvent, &mut Window, &mut App) + 'static,
@@ -983,10 +890,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse pressure event, during the capture phase
-    /// the fluent API equivalent to [`Interactivity::on_mouse_pressure`]
+    /// 在捕获阶段将给定回调绑定到鼠标压力事件，这是 [`Interactivity::on_mouse_pressure`] 的流式 API 等价形式
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_mouse_pressure(
         mut self,
         listener: impl Fn(&MousePressureEvent, &mut Window, &mut App) + 'static,
@@ -995,11 +901,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse down event, on any button, during the capture phase,
-    /// when the mouse is outside of the bounds of this element.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_down_out`].
+    /// 在捕获阶段，当鼠标位于该元素边界之外时，将给定回调绑定到任意按钮的鼠标按下事件。这是 [`Interactivity::on_mouse_down_out`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_down_out(
         mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
@@ -1008,11 +912,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse up event, for the given button, during the capture phase,
-    /// when the mouse is outside of the bounds of this element.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_up_out`].
+    /// 在捕获阶段，当鼠标位于该元素边界之外时，将给定回调绑定到给定按钮的鼠标抬起事件。这是 [`Interactivity::on_mouse_up_out`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_up_out(
         mut self,
         button: MouseButton,
@@ -1022,10 +924,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse move event, during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_move`].
+    /// 在冒泡阶段将给定回调绑定到鼠标移动事件。这是 [`Interactivity::on_mouse_move`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_move(
         mut self,
         listener: impl Fn(&MouseMoveEvent, &mut Window, &mut App) + 'static,
@@ -1034,10 +935,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse exit event, during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_mouse_exit`].
+    /// 在冒泡阶段将给定回调绑定到鼠标离开事件。这是 [`Interactivity::on_mouse_exit`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_mouse_exit(
         mut self,
         listener: impl Fn(&MouseExitEvent, &mut Window, &mut App) + 'static,
@@ -1046,13 +946,11 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to [`FileDropEvent::Exited`] when a platform file drag
-    /// leaves this element's window while the element is hovered.
+    /// 当平台文件拖拽在元素处于悬停状态时离开该元素所在的窗口时，将给定回调绑定到 [`FileDropEvent::Exited`]。
     ///
-    /// This is a window-local exit event, not notification that the platform drag session ended.
-    /// The fluent API equivalent to [`Interactivity::on_file_drop_exit`].
+    /// 这是窗口内部的离开事件，并非平台拖拽会话结束的通知。这是 [`Interactivity::on_file_drop_exit`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_file_drop_exit(
         mut self,
         listener: impl Fn(&FileDropEvent, &mut Window, &mut App) + 'static,
@@ -1061,13 +959,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to the mouse drag event of the given type. Note that this
-    /// will be called for all move events, inside or outside of this element, as long as the
-    /// drag was started with this element under the mouse. Useful for implementing draggable
-    /// UIs that don't conform to a drag and drop style interaction, like resizing.
-    /// The fluent API equivalent to [`Interactivity::on_drag_move`].
+    /// 将给定回调绑定到给定类型的鼠标拖拽事件。注意，只要拖拽是在鼠标位于该元素上时开始的，无论鼠标移动发生在此元素内部还是外部，所有移动事件都会调用该回调。这对于实现不符合拖放式交互的可拖拽 UI（例如调整大小）很有用。这是 [`Interactivity::on_drag_move`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_drag_move<T: 'static>(
         mut self,
         listener: impl Fn(&DragMoveEvent<T>, &mut Window, &mut App) + 'static,
@@ -1076,10 +970,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to scroll events during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_scroll`].
+    /// 在冒泡阶段将给定回调绑定到滚动事件。这是 [`Interactivity::on_scroll`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_scroll(
         mut self,
         listener: impl Fn(&ScrollEvent, &mut Window, &mut App) + 'static,
@@ -1088,7 +981,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// The former name of [`InteractiveElement::on_scroll`].
+    /// [`InteractiveElement::on_scroll`] 的旧名称。
     #[deprecated(note = "renamed to `on_scroll`")]
     fn on_scroll_wheel(
         self,
@@ -1097,21 +990,17 @@ pub trait InteractiveElement: Sized {
         self.on_scroll(listener)
     }
 
-    /// Bind the given callback to pinch gesture events during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_pinch`].
+    /// 在冒泡阶段将给定回调绑定到捏合手势事件。这是 [`Interactivity::on_pinch`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_pinch(mut self, listener: impl Fn(&PinchEvent, &mut Window, &mut App) + 'static) -> Self {
         self.interactivity().on_pinch(listener);
         self
     }
 
-    /// Bind the given callback to back-navigation gestures that start over this
-    /// element, such as the iOS swipe from the leading screen edge. The innermost
-    /// element with a back listener claims the gesture and receives every phase.
-    /// The fluent API equivalent to [`Interactivity::on_back_gesture`].
+    /// 将给定回调绑定到从该元素上开始的后退导航手势，例如 iOS 中从屏幕前缘边缘滑动。最内层带有后退监听器的元素会认领该手势并接收其每个阶段。这是 [`Interactivity::on_back_gesture`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_back_gesture(
         mut self,
         listener: impl Fn(&BackGestureEvent, &mut Window, &mut App) + 'static,
@@ -1120,10 +1009,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to pinch gesture events during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::capture_pinch`].
+    /// 在捕获阶段将给定回调绑定到捏合手势事件。这是 [`Interactivity::capture_pinch`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_pinch(
         mut self,
         listener: impl Fn(&PinchEvent, &mut Window, &mut App) + 'static,
@@ -1131,10 +1019,9 @@ pub trait InteractiveElement: Sized {
         self.interactivity().capture_pinch(listener);
         self
     }
-    /// Capture the given action, before normal action dispatch can fire.
-    /// The fluent API equivalent to [`Interactivity::capture_action`].
+    /// 在正常动作分派可以触发之前捕获给定动作。这是 [`Interactivity::capture_action`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_action<A: Action>(
         mut self,
         listener: impl Fn(&A, &mut Window, &mut App) + 'static,
@@ -1143,10 +1030,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to an action dispatch during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_action`].
+    /// 在冒泡阶段将给定回调绑定到动作分派。这是 [`Interactivity::on_action`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[track_caller]
     #[inline(always)]
     fn on_action<A: Action>(
@@ -1157,12 +1043,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to an action dispatch, based on a dynamic action parameter
-    /// instead of a type parameter. Useful for component libraries that want to expose
-    /// action bindings to their users.
-    /// The fluent API equivalent to [`Interactivity::on_boxed_action`].
+    /// 基于动态动作参数而非类型参数，将给定回调绑定到动作分派。这对于希望向用户暴露动作绑定的组件库很有用。这是 [`Interactivity::on_boxed_action`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_boxed_action(
         mut self,
         action: &dyn Action,
@@ -1172,10 +1055,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to key down events during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_key_down`].
+    /// 在冒泡阶段将给定回调绑定到按键按下事件。这是 [`Interactivity::on_key_down`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_key_down(
         mut self,
         listener: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
@@ -1184,10 +1066,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to key down events during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::capture_key_down`].
+    /// 在捕获阶段将给定回调绑定到按键按下事件。这是 [`Interactivity::capture_key_down`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_key_down(
         mut self,
         listener: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
@@ -1196,10 +1077,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to key up events during the bubble phase.
-    /// The fluent API equivalent to [`Interactivity::on_key_up`].
+    /// 在冒泡阶段将给定回调绑定到按键抬起事件。这是 [`Interactivity::on_key_up`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_key_up(
         mut self,
         listener: impl Fn(&KeyUpEvent, &mut Window, &mut App) + 'static,
@@ -1208,10 +1088,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to key up events during the capture phase.
-    /// The fluent API equivalent to [`Interactivity::capture_key_up`].
+    /// 在捕获阶段将给定回调绑定到按键抬起事件。这是 [`Interactivity::capture_key_up`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn capture_key_up(
         mut self,
         listener: impl Fn(&KeyUpEvent, &mut Window, &mut App) + 'static,
@@ -1220,10 +1099,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to modifiers changing events.
-    /// The fluent API equivalent to [`Interactivity::on_modifiers_changed`].
+    /// 将给定回调绑定到修饰键变化事件。这是 [`Interactivity::on_modifiers_changed`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[inline(always)]
     fn on_modifiers_changed(
         mut self,
@@ -1233,7 +1111,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Apply the given style when the given data type is dragged over this element
+    /// 当给定数据类型被拖拽到此元素上时，应用给定样式
     fn drag_over<S: 'static>(
         mut self,
         f: impl 'static + Fn(StyleRefinement, &S, &mut Window, &mut App) -> StyleRefinement,
@@ -1252,7 +1130,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Apply the given style when the given data type is dragged over this element's group
+    /// 当给定数据类型被拖拽到此元素的组上时，应用给定样式
     fn group_drag_over<S: 'static>(
         mut self,
         group_name: impl Into<SharedString>,
@@ -1268,10 +1146,9 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Bind the given callback to drop events of the given type, whether or not the drag started on this element.
-    /// The fluent API equivalent to [`Interactivity::on_drop`].
+    /// 将给定回调绑定到给定类型的拖放事件，无论拖拽是否从该元素上开始。这是 [`Interactivity::on_drop`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_drop<T: 'static>(
         mut self,
         listener: impl Fn(&T, &mut Window, &mut App) + 'static,
@@ -1280,8 +1157,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Use the given predicate to determine whether or not a drop event should be dispatched to this element.
-    /// The fluent API equivalent to [`Interactivity::can_drop`].
+    /// 使用给定谓词判断是否应向该元素分派拖放事件。这是 [`Interactivity::can_drop`] 的流式 API 等价形式。
     fn can_drop(
         mut self,
         predicate: impl Fn(&dyn Any, &mut Window, &mut App) -> bool + 'static,
@@ -1290,32 +1166,27 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Block the mouse from all interactions with elements behind this element's hitbox. Typically
-    /// `block_mouse_except_scroll` should be preferred.
-    /// The fluent API equivalent to [`Interactivity::occlude_mouse`].
+    /// 阻止鼠标与此元素命中框后方的元素进行任何交互。通常应优先使用 `block_mouse_except_scroll`。这是 [`Interactivity::occlude_mouse`] 的流式 API 等价形式。
     fn occlude(mut self) -> Self {
         self.interactivity().occlude_mouse();
         self
     }
 
-    /// Set the bounds of this element as a window control area for the platform window.
-    /// The fluent API equivalent to [`Interactivity::window_control_area`].
+    /// 将此元素的边界设置为平台窗口的窗口控制区域。这是 [`Interactivity::window_control_area`] 的流式 API 等价形式。
     fn window_control_area(mut self, area: WindowControlArea) -> Self {
         self.interactivity().window_control_area(area);
         self
     }
 
-    /// Block non-scroll mouse interactions with elements behind this element's hitbox.
-    /// The fluent API equivalent to [`Interactivity::block_mouse_except_scroll`].
+    /// 阻止与此元素命中框后方元素的非滚动鼠标交互。这是 [`Interactivity::block_mouse_except_scroll`] 的流式 API 等价形式。
     ///
-    /// See [`Hitbox::is_hovered`] for details.
+    /// 详情参见 [`Hitbox::is_hovered`]。
     fn block_mouse_except_scroll(mut self) -> Self {
         self.interactivity().block_mouse_except_scroll();
         self
     }
 
-    /// Set the given styles to be applied when this element, specifically, is focused.
-    /// Requires that the element is focusable. Elements can be made focusable using [`InteractiveElement::track_focus`].
+    /// 设置当此元素自身获得焦点时所应用的样式。要求该元素可聚焦。可以使用 [`InteractiveElement::track_focus`] 使元素可聚焦。
     fn focus(mut self, f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self
     where
         Self: Sized,
@@ -1324,8 +1195,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Set the given styles to be applied when this element is inside another element that is focused.
-    /// Requires that the element is focusable. Elements can be made focusable using [`InteractiveElement::track_focus`].
+    /// 设置当此元素位于另一个获得焦点的元素内部时所应用的样式。要求该元素可聚焦。可以使用 [`InteractiveElement::track_focus`] 使元素可聚焦。
     fn in_focus(mut self, f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self
     where
         Self: Sized,
@@ -1334,10 +1204,7 @@ pub trait InteractiveElement: Sized {
         self
     }
 
-    /// Set the given styles to be applied when this element is focused via keyboard navigation.
-    /// This is similar to CSS's `:focus-visible` pseudo-class - it only applies when the element
-    /// is focused AND the user is navigating via keyboard (not mouse clicks).
-    /// Requires that the element is focusable. Elements can be made focusable using [`InteractiveElement::track_focus`].
+    /// 设置当此元素通过键盘导航获得焦点时所应用的样式。这类似于 CSS 的 `:focus-visible` 伪类——仅当元素获得焦点且用户通过键盘（而非鼠标点击）进行导航时应用。要求该元素可聚焦。可以使用 [`InteractiveElement::track_focus`] 使元素可聚焦。
     fn focus_visible(mut self, f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self
     where
         Self: Sized,
@@ -1347,12 +1214,11 @@ pub trait InteractiveElement: Sized {
     }
 }
 
-/// A trait for elements that want to use the standard GPUI interactivity features
-/// that require state.
+/// 用于希望使用需要状态的标准 GPUI 交互功能的元素的 trait。
 pub trait StatefulInteractiveElement: InteractiveElement {
-    /// Set the accessible role for this element.
+    /// 设置此元素的无障碍角色。
     ///
-    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
+    /// 概览参见[无障碍指南](https://gpui.rs/docs/app/accessibility/)。
     fn role(mut self, role: accesskit::Role) -> Self {
         debug_assert!(
             role != accesskit::Role::GenericContainer,
@@ -1362,72 +1228,49 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Set the author-provided identifier exposed to accessibility clients.
+    /// 设置暴露给无障碍客户端的作者提供的标识符。
     ///
-    /// Unlike the GPUI element ID, this value is visible outside the process.
-    /// Keep it stable and unique within its accessibility tree.
-    /// AccessKit maps it to platform identifiers where supported, including
-    /// UIA `AutomationId` on Windows, `AXIdentifier` on macOS, and AT-SPI
-    /// `AccessibleId` on Linux stacks whose deployed adapter exposes it.
+    /// 与 GPUI 元素 ID 不同，此值在进程外部可见。请保持其在无障碍树内稳定且唯一。AccessKit 会在支持的地方将其映射到平台标识符，包括 Windows 上的 UIA `AutomationId`、macOS 上的 `AXIdentifier`，以及已部署适配器暴露该标识符的 Linux 栈上的 AT-SPI `AccessibleId`。
     fn accessibility_id(mut self, id: impl Into<SharedString>) -> Self {
         self.interactivity().aria.author_id = Some(id.into());
         self
     }
 
-    /// Set the accessible label for this element.
+    /// 设置此元素的无障碍标签。
     fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
         self.interactivity().aria.label = Some(label.into());
         self
     }
 
-    /// Set the accessible description for this element. Unlike the label (which
-    /// names the element), the description provides supplementary information
-    /// that assistive technology announces after the name, role, and value -
-    /// for example a settings subtitle or a hint.
+    /// 设置此元素的无障碍描述。与标签（用于命名元素）不同，描述提供补充信息，辅助技术会在名称、角色和值之后播报——例如设置副标题或提示。
     fn aria_description(mut self, description: impl Into<SharedString>) -> Self {
         self.interactivity().aria.description = Some(description.into());
         self
     }
 
-    /// Set the keyboard shortcut(s) that activate this element, announced by
-    /// assistive technology (maps to AccessKit's `keyboard_shortcut`).
+    /// 设置激活此元素的键盘快捷键，由辅助技术播报（映射到 AccessKit 的 `keyboard_shortcut`）。
     ///
-    /// Note that this does not create a keymap. It simply instructs assistive
-    /// technology what the keymap is.
+    /// 注意，这不会创建键位映射。它只是告知辅助技术键位映射是什么。
     fn aria_keyshortcuts(mut self, keyshortcuts: impl Into<SharedString>) -> Self {
         self.interactivity().aria.keyshortcuts = Some(keyshortcuts.into());
         self
     }
 
-    /// Report this element as the focused node in the accessibility tree,
-    /// overriding the element that holds real keyboard focus — but only while
-    /// one of its ancestors actually holds focus.
+    /// 在无障碍树中将此元素报告为焦点节点，覆盖持有真实键盘焦点的元素——但仅当它的某个祖先实际持有焦点时才生效。
     ///
-    /// This implements the `aria-activedescendant` pattern for composite
-    /// widgets that keep keyboard focus on a container (e.g. a menu or
-    /// listbox) while a child is "selected": set this on the selected child so
-    /// assistive technology announces and highlights it as focused.
+    /// 这为将键盘焦点保持在容器（例如菜单或列表框）上、同时某个子项处于“选中”状态的复合控件实现了 `aria-activedescendant` 模式：在选中的子项上设置此项，辅助技术会将其播报并高亮为焦点。
     ///
-    /// The element must also have a [`role`][Self::role] (and an id) so it
-    /// produces an accessibility node. Unlike the web's container-side
-    /// `aria-activedescendant`, this is set on the descendant; GPUI honors it
-    /// only when a focused ancestor is present in the tree, so it is safe to
-    /// set unconditionally on the selected child — if the container isn't
-    /// focused, the claim is ignored.
+    /// 该元素还必须具有 [`role`][Self::role]（以及一个 id），才能生成无障碍节点。与 Web 中由容器一侧设置的 `aria-activedescendant` 不同，此项设置在子孙元素上；GPUI 仅在树中存在已聚焦的祖先时才认可它，因此可以安全地在选中的子项上无条件设置——如果容器未获得焦点，该声明会被忽略。
     fn aria_active_descendant(mut self) -> Self {
         self.interactivity().report_active_descendant_focus = true;
         self
     }
 
-    /// Contribute synthetic accessibility nodes — nodes that don't correspond
-    /// to any element — as children of this element's a11y node. For example,
-    /// text runs describing an editor's text content.
+    /// 贡献合成的无障碍节点——即不对应任何元素的节点——作为此元素无障碍节点的子节点。例如，描述编辑器文本内容的文本段。
     ///
-    /// The closure is called after this element is prepainted, and only if it
-    /// contributed a node to the accessibility tree (i.e. it has an id and a
-    /// [`role`][StatefulInteractiveElement::role]).
+    /// 闭包在此元素完成预绘制后调用，且仅当它向无障碍树贡献了节点时（即它具有 id 和 [`role`][StatefulInteractiveElement::role]）才调用。
     ///
-    /// See [`Element::a11y_synthetic_children`] for details.
+    /// 详情参见 [`Element::a11y_synthetic_children`]。
     fn a11y_synthetic_children(
         mut self,
         f: impl FnOnce(&mut crate::A11ySubtreeBuilder) + 'static,
@@ -1436,115 +1279,111 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Set the selected state for this element.
+    /// 设置此元素的选中状态。
     fn aria_selected(mut self, selected: bool) -> Self {
         self.interactivity().aria.selected = Some(selected);
         self
     }
 
-    /// Set the expanded state for this element.
+    /// 设置此元素的展开状态。
     fn aria_expanded(mut self, expanded: bool) -> Self {
         self.interactivity().aria.expanded = Some(expanded);
         self
     }
 
-    /// Set the toggled state for this element.
+    /// 设置此元素的切换状态。
     fn aria_toggled(mut self, toggled: accesskit::Toggled) -> Self {
         self.interactivity().aria.toggled = Some(toggled);
         self
     }
 
-    /// Set the numeric value for this element.
+    /// 设置此元素的数值。
     fn aria_numeric_value(mut self, value: f64) -> Self {
         self.interactivity().aria.numeric_value = Some(value);
         self
     }
 
-    /// Set the step by which assistive technology should expect the numeric
-    /// value of this element to change (e.g. when incrementing a spin button).
+    /// 设置辅助技术预期此元素数值变化的步长（例如递增微调按钮时）。
     fn aria_numeric_value_step(mut self, step: f64) -> Self {
         self.interactivity().aria.numeric_value_step = Some(step);
         self
     }
 
-    /// Set the string value of this element, e.g. the text content of a simple
-    /// text input.
+    /// 设置此元素的字符串值，例如简单文本输入的文本内容。
     fn aria_value(mut self, value: impl Into<SharedString>) -> Self {
         self.interactivity().aria.value = Some(value.into());
         self
     }
 
-    /// Set the placeholder text reported to assistive technology for this
-    /// element, shown when a text input is empty.
+    /// 设置报告给辅助技术的此元素占位符文本，在文本输入为空时显示。
     fn aria_placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
         self.interactivity().aria.placeholder = Some(placeholder.into());
         self
     }
 
-    /// Set the minimum numeric value for this element.
+    /// 设置此元素的最小数值。
     fn aria_min_numeric_value(mut self, value: f64) -> Self {
         self.interactivity().aria.min_numeric_value = Some(value);
         self
     }
 
-    /// Set the maximum numeric value for this element.
+    /// 设置此元素的最大数值。
     fn aria_max_numeric_value(mut self, value: f64) -> Self {
         self.interactivity().aria.max_numeric_value = Some(value);
         self
     }
 
-    /// Set the orientation of this element.
+    /// 设置此元素的方向。
     fn aria_orientation(mut self, orientation: accesskit::Orientation) -> Self {
         self.interactivity().aria.orientation = Some(orientation);
         self
     }
 
-    /// Set the heading level of this element.
+    /// 设置此元素的标题级别。
     fn aria_level(mut self, level: usize) -> Self {
         self.interactivity().aria.level = Some(level);
         self
     }
 
-    /// Set the position in set of this element.
+    /// 设置此元素在集合中的位置。
     fn aria_position_in_set(mut self, position: usize) -> Self {
         self.interactivity().aria.position_in_set = Some(position);
         self
     }
 
-    /// Set the size of set for this element.
+    /// 设置此元素所在集合的大小。
     fn aria_size_of_set(mut self, size: usize) -> Self {
         self.interactivity().aria.size_of_set = Some(size);
         self
     }
 
-    /// Set the row index for this element.
+    /// 设置此元素的行索引。
     fn aria_row_index(mut self, index: usize) -> Self {
         self.interactivity().aria.row_index = Some(index);
         self
     }
 
-    /// Set the column index for this element.
+    /// 设置此元素的列索引。
     fn aria_column_index(mut self, index: usize) -> Self {
         self.interactivity().aria.column_index = Some(index);
         self
     }
 
-    /// Set the row count for this element.
+    /// 设置此元素的行数。
     fn aria_row_count(mut self, count: usize) -> Self {
         self.interactivity().aria.row_count = Some(count);
         self
     }
 
-    /// Set the column count for this element.
+    /// 设置此元素的列数。
     fn aria_column_count(mut self, count: usize) -> Self {
         self.interactivity().aria.column_count = Some(count);
         self
     }
 
-    /// Register a handler for an accessibility action on this element.
-    /// The handler is called when a screen reader requests the given action.
+    /// 为此元素的无障碍动作注册处理器。当屏幕阅读器请求给定动作时调用该处理器。
     ///
-    /// See the [accessibility guide](https://gpui.rs/docs/app/accessibility/) for an overview.
+    /// 概览参见[无障碍指南](https://gpui.rs/docs/app/accessibility/)。
     #[inline(always)]
     fn on_a11y_action(
         mut self,
@@ -1558,52 +1397,52 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Set this element to focusable.
+    /// 将此元素设置为可聚焦。
     fn focusable(mut self) -> Self {
         self.interactivity().focusable = true;
         self
     }
 
-    /// Set the overflow x and y to scroll.
+    /// 将 x 和 y 方向的溢出设置为滚动。
     fn overflow_scroll(mut self) -> Self {
         self.interactivity().base_style.overflow.x = Some(Overflow::Scroll);
         self.interactivity().base_style.overflow.y = Some(Overflow::Scroll);
         self
     }
 
-    /// Set the overflow x to scroll.
+    /// 将 x 方向的溢出设置为滚动。
     fn overflow_x_scroll(mut self) -> Self {
         self.interactivity().base_style.overflow.x = Some(Overflow::Scroll);
         self
     }
 
-    /// Set the overflow y to scroll.
+    /// 将 y 方向的溢出设置为滚动。
     fn overflow_y_scroll(mut self) -> Self {
         self.interactivity().base_style.overflow.y = Some(Overflow::Scroll);
         self
     }
 
-    /// Restrict scrolling of this element to the axis of the input gesture.
+    /// 将此元素的滚动限制为输入手势所在的轴。
     ///
-    /// See [`Style::restrict_scroll_to_axis`](crate::Style::restrict_scroll_to_axis) for details.
+    /// 详情参见 [`Style::restrict_scroll_to_axis`](crate::Style::restrict_scroll_to_axis)。
     fn restrict_scroll_to_axis(mut self) -> Self {
         self.interactivity().base_style.restrict_scroll_to_axis = Some(true);
         self
     }
 
-    /// Track the scroll state of this element with the given handle.
+    /// 使用给定句柄跟踪此元素的滚动状态。
     fn track_scroll(mut self, scroll_handle: &ScrollHandle) -> Self {
         self.interactivity().tracked_scroll_handle = Some(scroll_handle.clone());
         self
     }
 
-    /// Track the scroll state of this element with the given handle.
+    /// 使用给定句柄跟踪此元素的滚动状态。
     fn anchor_scroll(mut self, scroll_anchor: Option<ScrollAnchor>) -> Self {
         self.interactivity().scroll_anchor = scroll_anchor;
         self
     }
 
-    /// Set the given styles to be applied when this element is active.
+    /// 设置此元素处于活动状态时所应用的样式。
     fn active(mut self, f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self
     where
         Self: Sized,
@@ -1612,7 +1451,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Set the given styles to be applied when this element's group is active.
+    /// 设置此元素所在组处于活动状态时所应用的样式。
     fn group_active(
         mut self,
         group_name: impl Into<SharedString>,
@@ -1628,10 +1467,9 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Bind the given callback to click events of this element.
-    /// The fluent API equivalent to [`Interactivity::on_click`].
+    /// 将给定回调绑定到该元素的点击事件。这是 [`Interactivity::on_click`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     #[inline(always)]
     fn on_click(mut self, listener: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self
     where
@@ -1641,10 +1479,9 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Bind the given callback to non-primary click events of this element.
-    /// The fluent API equivalent to [`Interactivity::on_aux_click`].
+    /// 将给定回调绑定到该元素的非主按钮点击事件。这是 [`Interactivity::on_aux_click`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_aux_click(
         mut self,
         listener: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -1656,13 +1493,9 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// On drag initiation, this callback will be used to create a new view to render the dragged value for a
-    /// drag and drop operation. This API should also be used as the equivalent of 'on drag start' with
-    /// the [`InteractiveElement::on_drag_move`] API.
-    /// The callback also has access to the offset of triggering click from the origin of parent element.
-    /// The fluent API equivalent to [`Interactivity::on_drag`].
+    /// 拖拽开始时，将使用此回调创建一个新视图来渲染拖放操作中被拖拽的值。该 API 也应当与 [`InteractiveElement::on_drag_move`] API 配合，作为“拖拽开始”的等价形式。该回调还可以访问触发点击相对于父元素原点的偏移。这是 [`Interactivity::on_drag`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_drag<T, W>(
         mut self,
         value: T,
@@ -1677,11 +1510,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Registers a callback resolving a payload to offer the platform if a drag started by this
-    /// element leaves the window. It is invoked at most once per drag gesture, when the pointer
-    /// exits the viewport. Must be called after [`Self::on_drag`], with the same dragged value
-    /// type `T`.
-    /// The fluent API equivalent to [`Interactivity::external_drag_payload`].
+    /// 注册一个回调，用于解析当此元素发起的拖拽离开窗口时要提供给平台的负载。每次拖拽手势最多调用一次，在指针退出视口时调用。必须在 [`Self::on_drag`] 之后调用，并使用相同的被拖拽值类型 `T`。这是 [`Interactivity::external_drag_payload`] 的流式 API 等价形式。
     fn external_drag_payload<T>(
         mut self,
         resolver: impl Fn(&T, &mut Window, &mut App) -> Option<ExternalDragPayload> + 'static,
@@ -1694,16 +1523,11 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Bind the given callback on the hover start and end events of this element. Note that the boolean
-    /// passed to the callback is true when the hover starts and false when it ends.
-    /// Transitions caused by layout changes under a stationary mouse also invoke the callback.
+    /// 将给定回调绑定到该元素的悬停开始和结束事件。注意，传递给回调的布尔值在悬停开始时为 true，结束时为 false。由静止鼠标下方布局变化引起的转换也会调用该回调。
     ///
-    /// By default, keyboard input suppresses hover until the next mouse move, mouse down, or touch. Set
-    /// [`HoverListenerMode::InputModalityIndependent`] with [`Self::hover_listener_mode`] to
-    /// continue hit-testing hover after keyboard input.
-    /// The fluent API equivalent to [`Interactivity::on_hover`].
+    /// 默认情况下，键盘输入会抑制悬停，直到下一次鼠标移动、鼠标按下或触摸。使用 [`Self::hover_listener_mode`] 设置 [`HoverListenerMode::InputModalityIndependent`]，以在键盘输入后继续对悬停进行命中测试。这是 [`Interactivity::on_hover`] 的流式 API 等价形式。
     ///
-    /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
+    /// 参见 [`Context::listener`](crate::Context::listener)，了解如何从此回调访问视图状态。
     fn on_hover(mut self, listener: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self
     where
         Self: Sized,
@@ -1712,9 +1536,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Sets how [`Self::on_hover`] responds to key presses while the mouse is stationary.
-    /// This affects only the hover listener, not hover styles or tooltips. The fluent API
-    /// equivalent to [`Interactivity::hover_listener_mode`].
+    /// 设置 [`Self::on_hover`] 在鼠标静止时如何响应按键。这仅影响悬停监听器，不影响悬停样式或工具提示。这是 [`Interactivity::hover_listener_mode`] 的流式 API 等价形式。
     fn hover_listener_mode(mut self, mode: HoverListenerMode) -> Self
     where
         Self: Sized,
@@ -1723,8 +1545,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Constructs a tooltip when the element is hovered or long-pressed.
-    /// The fluent API equivalent to [`Interactivity::tooltip`].
+    /// 在元素被悬停或长按时构建工具提示。这是 [`Interactivity::tooltip`] 的流式 API 等价形式。
     fn tooltip(mut self, build_tooltip: impl Fn(&mut Window, &mut App) -> AnyView + 'static) -> Self
     where
         Self: Sized,
@@ -1733,9 +1554,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Constructs a tooltip when the element is hovered or long-pressed.
-    /// The tooltip itself is also hoverable and won't disappear when the user moves the mouse into
-    /// the tooltip. The fluent API equivalent to [`Interactivity::hoverable_tooltip`].
+    /// 在元素被悬停或长按时构建工具提示。工具提示本身也可悬停，当用户将鼠标移入工具提示时不会消失。这是 [`Interactivity::hoverable_tooltip`] 的流式 API 等价形式。
     fn hoverable_tooltip(
         mut self,
         build_tooltip: impl Fn(&mut Window, &mut App) -> AnyView + 'static,
@@ -1747,10 +1566,9 @@ pub trait StatefulInteractiveElement: InteractiveElement {
         self
     }
 
-    /// Sets the delay before this element's tooltip is shown on hover.
+    /// 设置悬停时显示此元素工具提示之前的延迟。
     ///
-    /// Touch long presses show the tooltip immediately once the gesture is recognized.
-    /// The fluent API equivalent to [`Interactivity::tooltip_show_delay`].
+    /// 触摸长按在手势被识别后会立即显示工具提示。这是 [`Interactivity::tooltip_show_delay`] 的流式 API 等价形式。
     fn tooltip_show_delay(mut self, delay: Duration) -> Self
     where
         Self: Sized,
@@ -1785,17 +1603,13 @@ pub(crate) type BackGestureListener =
 
 pub(crate) type ClickListener = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
-/// Controls how [`StatefulInteractiveElement::on_hover`] responds to key presses while the mouse
-/// is stationary.
+/// 控制 [`StatefulInteractiveElement::on_hover`] 在鼠标静止时如何响应按键。
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum HoverListenerMode {
-    /// Use input-modality-aware hit testing. Keyboard input suppresses hover until the mouse moves
-    /// again, unless pointer capture or an active mouse-down interaction keeps the listener hovered.
+    /// 使用感知输入模态的命中测试。键盘输入会抑制悬停，直到鼠标再次移动，除非指针捕获或正在进行的鼠标按下交互使监听器保持悬停状态。
     #[default]
     InputModalityAware,
-    /// Use hit testing even when the last input was from the keyboard. This changes only
-    /// keyboard-modality filtering; all other [`StatefulInteractiveElement::on_hover`] behavior
-    /// remains unchanged.
+    /// 即使最后一次输入来自键盘也使用命中测试。这仅改变键盘模态过滤；所有其他 [`StatefulInteractiveElement::on_hover`] 行为保持不变。
     InputModalityIndependent,
 }
 
@@ -1838,7 +1652,7 @@ pub(crate) type ModifiersChangedListener =
 pub(crate) type ActionListener =
     Box<dyn Fn(&dyn Any, DispatchPhase, &mut Window, &mut App) + 'static>;
 
-/// Construct a new [`Div`] element
+/// 构造一个新的 [`Div`] 元素
 #[track_caller]
 pub fn div() -> Div {
     #[allow(unused_mut)]
@@ -1900,7 +1714,7 @@ impl std::ops::DerefMut for InteractivityBox {
     }
 }
 
-/// A [`Div`] element, the all-in-one element for building complex UIs in GPUI
+/// [`Div`] 元素，用于在 GPUI 中构建复杂 UI 的一体化元素
 pub struct Div {
     // Kept out of line because builder methods move the `Div` by value on every call,
     // and `Interactivity` is over a kilobyte.
@@ -1912,8 +1726,7 @@ pub struct Div {
 }
 
 impl Div {
-    /// Add a listener to be called when the children of this `Div` are prepainted.
-    /// This allows you to store the [`Bounds`] of the children for later use.
+    /// 添加一个监听器，在此 `Div` 的子元素完成预绘制时调用。这允许你存储子元素的 [`Bounds`] 以供后续使用。
     pub fn on_children_prepainted(
         mut self,
         listener: impl Fn(Vec<Bounds<Pixels>>, &mut Window, &mut App) + 'static,
@@ -1922,20 +1735,17 @@ impl Div {
         self
     }
 
-    /// Add an image cache at the location of this div in the element tree.
+    /// 在元素树中此 div 的位置添加一个图像缓存。
     pub fn image_cache(mut self, cache: impl ImageCacheProvider) -> Self {
         self.image_cache = Some(Box::new(cache));
         self
     }
 
-    /// Specify a function that determines the order in which children are prepainted.
+    /// 指定一个函数，用于确定子元素的预绘制顺序。
     ///
-    /// The function is called at prepaint time and should return a vector of child indices
-    /// in the desired prepaint order. Each index should appear exactly once.
+    /// 该函数在预绘制时调用，应返回按所需预绘制顺序排列的子元素索引向量。每个索引应恰好出现一次。
     ///
-    /// This is useful when the prepaint of one child affects state that another child reads.
-    /// For example, in split editor views, the editor with an autoscroll request should
-    /// be prepainted first so its scroll position update is visible to the other editor.
+    /// 当一个子元素的预绘制会影响另一个子元素读取的状态时，这很有用。例如，在分割编辑器视图中，带自动滚动请求的编辑器应先预绘制，以便其滚动位置更新对另一个编辑器可见。
     pub fn with_dynamic_prepaint_order(
         mut self,
         order_fn: impl Fn(&mut Window, &mut App) -> SmallVec<[usize; 8]> + 'static,
@@ -1945,27 +1755,22 @@ impl Div {
     }
 }
 
-/// A frame state for a `Div` element, which contains layout IDs for its children.
+/// `Div` 元素的帧状态，包含其子元素的布局 ID。
 ///
-/// This struct is used internally by the `Div` element to manage the layout state of its children
-/// during the UI update cycle. It holds a small vector of `LayoutId` values, each corresponding to
-/// a child element of the `Div`. These IDs are used to query the layout engine for the computed
-/// bounds of the children after the layout phase is complete.
+/// 此结构体由 `Div` 元素内部使用，用于在 UI 更新周期中管理其子元素的布局状态。它持有一个 `LayoutId` 值的小型向量，每个值对应 `Div` 的一个子元素。这些 ID 用于在布局阶段完成后向布局引擎查询子元素的计算边界。
 pub struct DivFrameState {
     child_layout_ids: SmallVec<[LayoutId; 2]>,
 }
 
-/// Interactivity state displayed an manipulated in the inspector.
+/// 在检查器中显示和操作的交互状态。
 #[derive(Clone)]
 pub struct DivInspectorState {
-    /// The inspected element's base style. This is used for both inspecting and modifying the
-    /// state. In the future it will make sense to separate the read and write, possibly tracking
-    /// the modifications.
+    /// 被检查元素的基础样式。它同时用于检查和修改状态。将来有必要将读写分开，可能还会跟踪修改。
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub base_style: Box<StyleRefinement>,
-    /// Inspects the bounds of the element.
+    /// 检查元素的边界。
     pub bounds: Bounds<Pixels>,
-    /// Size of the children of the element, or `bounds.size` if it has no children.
+    /// 元素子元素的大小；如果元素没有子元素，则为 `bounds.size`。
     pub content_size: Size<Pixels>,
 }
 
@@ -2216,16 +2021,14 @@ pub(crate) struct AriaProperties {
     pub(crate) column_count: Option<usize>,
 }
 
-/// The interactivity struct. Powers all of the general-purpose
-/// interactivity in the `Div` element.
+/// 交互结构体。为 `Div` 元素中所有通用的交互功能提供支持。
 #[derive(Default)]
 pub struct Interactivity {
-    /// The element ID of the element. In id is required to support a stateful subset of the interactivity such as on_click.
+    /// 元素的元素 ID。支持 `on_click` 等有状态交互子集需要 ID。
     pub element_id: Option<ElementId>,
-    /// Whether the element was clicked. This will only be present after layout.
+    /// 元素是否被点击。仅在布局之后存在。
     pub active: Option<bool>,
-    /// Whether the element was hovered. This will only be present after paint if an hitbox
-    /// was created for the interactive element.
+    /// 元素是否被悬停。仅在为交互元素创建了命中框之后、绘制之后才存在。
     pub hovered: Option<bool>,
     pub(crate) tooltip_id: Option<TooltipId>,
     pub(crate) content_size: Size<Pixels>,
@@ -2237,8 +2040,7 @@ pub struct Interactivity {
     pub(crate) scroll_offset: Option<Rc<RefCell<Point<Pixels>>>>,
     pub(crate) ongoing_scroll: Option<Rc<RefCell<OngoingScroll>>>,
     pub(crate) group: Option<SharedString>,
-    /// The base style of the element, before any modifications are applied
-    /// by focus, active, etc.
+    /// 元素的基础样式，在任何由焦点、活动等应用的修改之前。
     pub base_style: Box<StyleRefinement>,
     pub(crate) focus_style: Option<Box<StyleRefinement>>,
     pub(crate) in_focus_style: Option<Box<StyleRefinement>>,
@@ -2295,7 +2097,7 @@ pub struct Interactivity {
 }
 
 impl Interactivity {
-    /// Layout this element according to this interactivity state's configured styles
+    /// 根据此交互状态所配置的样式布局此元素
     pub fn request_layout(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -2388,7 +2190,7 @@ impl Interactivity {
         )
     }
 
-    /// Commit the bounds of this element according to this interactivity state's configured styles.
+    /// 根据此交互状态所配置的样式提交此元素的边界。
     pub fn prepaint<R>(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -2610,14 +2412,11 @@ impl Interactivity {
         }
     }
 
-    /// Paint this element according to this interactivity state's configured styles
-    /// and bind the element's mouse and keyboard events.
+    /// 根据此交互状态所配置的样式绘制此元素，并绑定该元素的鼠标和键盘事件。
     ///
-    /// content_size is the size of the content of the element, which may be larger than the
-    /// element's bounds if the element is scrollable.
+    /// content_size 是元素内容的大小；如果元素可滚动，它可能大于元素的边界。
     ///
-    /// the final computed style will be passed to the provided function, along
-    /// with the current scroll offset
+    /// 最终计算出的样式将连同当前滚动偏移一起传递给提供的函数
     pub fn paint(
         &mut self,
         global_id: Option<&GlobalElementId>,
@@ -3510,7 +3309,7 @@ impl Interactivity {
         }
     }
 
-    /// Compute the visual style for this element, based on the current bounds and the element's state.
+    /// 根据当前边界和此元素的状态计算其视觉样式。
     pub fn compute_style(
         &self,
         global_id: Option<&GlobalElementId>,
@@ -3727,8 +3526,7 @@ impl Interactivity {
     }
 }
 
-/// The per-frame state of an interactive element. Used for tracking stateful interactions like clicks
-/// and scroll offsets.
+/// 交互元素的每帧状态。用于跟踪点击和滚动偏移等有状态交互。
 #[derive(Default)]
 pub struct InteractiveElementState {
     pub(crate) focus_handle: Option<FocusHandle>,
@@ -3753,13 +3551,13 @@ pub struct InteractiveElementState {
     long_press_tooltip_active: Option<Rc<Cell<bool>>>,
 }
 
-/// Whether or not the element or a group that contains it is clicked by the mouse.
+/// 该元素或包含它的组是否被鼠标点击。
 #[derive(Copy, Clone, Default, Eq, PartialEq)]
 pub struct ElementClickedState {
-    /// True if this element's group has been clicked, false otherwise
+    /// 当此元素的组被点击时为 true，否则为 false
     pub group: bool,
 
-    /// True if this element has been clicked, false otherwise
+    /// 当此元素被点击时为 true，否则为 false
     pub element: bool,
 }
 
@@ -3769,13 +3567,13 @@ impl ElementClickedState {
     }
 }
 
-/// Whether or not the element or a group that contains it is hovered.
+/// 该元素或包含它的组是否被悬停。
 #[derive(Copy, Clone, Default, Eq, PartialEq)]
 pub struct ElementHoverState {
-    /// True if this element's group is hovered, false otherwise
+    /// 当此元素的组被悬停时为 true，否则为 false
     pub group: bool,
 
-    /// True if this element is hovered, false otherwise
+    /// 当此元素被悬停时为 true，否则为 false
     pub element: bool,
 }
 
@@ -4202,7 +4000,7 @@ impl GroupHitboxes {
     }
 }
 
-/// A wrapper around an element that can store state, produced after assigning an ElementId.
+/// 在分配 ElementId 后产生的、可存储状态的元素包装器。
 pub struct Stateful<E> {
     pub(crate) element: E,
 }
@@ -4317,8 +4115,7 @@ where
     }
 }
 
-/// Represents an element that can be scrolled *to* in its parent element.
-/// Contrary to [ScrollHandle::scroll_to_active_item], an anchored element does not have to be an immediate child of the parent.
+/// 表示一个可以在其父元素中滚动*到*的元素。与 [ScrollHandle::scroll_to_active_item] 不同，锚定元素不必是父元素的直接子元素。
 #[derive(Clone)]
 pub struct ScrollAnchor {
     handle: ScrollHandle,
@@ -4326,14 +4123,14 @@ pub struct ScrollAnchor {
 }
 
 impl ScrollAnchor {
-    /// Creates a [ScrollAnchor] associated with a given [ScrollHandle].
+    /// 创建与给定 [ScrollHandle] 关联的 [ScrollAnchor]。
     pub fn for_handle(handle: ScrollHandle) -> Self {
         Self {
             handle,
             last_origin: Default::default(),
         }
     }
-    /// Request scroll to this item on the next frame.
+    /// 在下一帧请求滚动到此项目。
     pub fn scroll_to(&self, window: &mut Window, _cx: &mut App) {
         let this = self.clone();
 
@@ -4370,9 +4167,7 @@ enum ScrollStrategy {
     Top,
 }
 
-/// A handle to the scrollable aspects of an element.
-/// Used for accessing scroll state, like the current scroll offset,
-/// and for mutating the scroll state, like scrolling to a specific child.
+/// 可滚动元素的滚动句柄。用于访问滚动状态（如当前滚动偏移），以及修改滚动状态（如滚动到特定子元素）。
 #[derive(Clone, Debug)]
 pub struct ScrollHandle(Rc<RefCell<ScrollHandleState>>);
 
@@ -4383,22 +4178,22 @@ impl Default for ScrollHandle {
 }
 
 impl ScrollHandle {
-    /// Construct a new scroll handle.
+    /// 构造一个新的滚动句柄。
     pub fn new() -> Self {
         Self(Rc::default())
     }
 
-    /// Get the current scroll offset.
+    /// 获取当前滚动偏移。
     pub fn offset(&self) -> Point<Pixels> {
         *self.0.borrow().offset.borrow()
     }
 
-    /// Get the maximum scroll offset.
+    /// 获取最大滚动偏移。
     pub fn max_offset(&self) -> Point<Pixels> {
         self.0.borrow().max_offset
     }
 
-    /// Get the top child that's scrolled into view.
+    /// 获取滚动进入视图的顶部子元素。
     pub fn top_item(&self) -> usize {
         let state = self.0.borrow();
         let top = state.bounds.top() - state.offset.borrow().y;
@@ -4417,7 +4212,7 @@ impl ScrollHandle {
         }
     }
 
-    /// Get the bottom child that's scrolled into view.
+    /// 获取滚动进入视图的底部子元素。
     pub fn bottom_item(&self) -> usize {
         let state = self.0.borrow();
         let bottom = state.bounds.bottom() - state.offset.borrow().y;
@@ -4436,17 +4231,17 @@ impl ScrollHandle {
         }
     }
 
-    /// Return the bounds into which this child is painted
+    /// 返回此子元素被绘制的边界
     pub fn bounds(&self) -> Bounds<Pixels> {
         self.0.borrow().bounds
     }
 
-    /// Get the bounds for a specific child.
+    /// 获取特定子元素的边界。
     pub fn bounds_for_item(&self, ix: usize) -> Option<Bounds<Pixels>> {
         self.0.borrow().child_bounds.get(ix).cloned()
     }
 
-    /// Update [ScrollHandleState]'s active item for scrolling to in prepaint
+    /// 更新 [ScrollHandleState] 中用于在预绘制时滚动到的活动项
     pub fn scroll_to_item(&self, ix: usize) {
         let mut state = self.0.borrow_mut();
         state.active_item = Some(ScrollActiveItem {
@@ -4455,8 +4250,8 @@ impl ScrollHandle {
         });
     }
 
-    /// Update [ScrollHandleState]'s active item for scrolling to in prepaint
-    /// This scrolls the minimal amount to ensure that the child is the first visible element
+    /// 更新 [ScrollHandleState] 中用于在预绘制时滚动到的活动项
+    /// 这会将滚动量最小化，以确保该子元素成为第一个可见元素
     pub fn scroll_to_top_of_item(&self, ix: usize) {
         let mut state = self.0.borrow_mut();
         state.active_item = Some(ScrollActiveItem {
@@ -4516,21 +4311,19 @@ impl ScrollHandle {
         state.active_item = active_item;
     }
 
-    /// Scrolls to the bottom.
+    /// 滚动到底部。
     pub fn scroll_to_bottom(&self) {
         let mut state = self.0.borrow_mut();
         state.scroll_to_bottom = true;
     }
 
-    /// Set the offset explicitly. The offset is the distance from the top left of the
-    /// parent container to the top left of the first child.
-    /// As you scroll further down the offset becomes more negative.
+    /// 显式设置偏移。偏移是从父容器左上角到第一个子元素左上角的距离。向下滚动得越远，偏移就越负。
     pub fn set_offset(&self, position: Point<Pixels>) {
         let state = self.0.borrow();
         *state.offset.borrow_mut() = position;
     }
 
-    /// Get the logical scroll top, based on a child index and a pixel offset.
+    /// 基于子元素索引和像素偏移获取逻辑滚动顶部。
     pub fn logical_scroll_top(&self) -> (usize, Pixels) {
         let ix = self.top_item();
         let state = self.0.borrow();
@@ -4545,7 +4338,7 @@ impl ScrollHandle {
         }
     }
 
-    /// Get the logical scroll bottom, based on a child index and a pixel offset.
+    /// 基于子元素索引和像素偏移获取逻辑滚动底部。
     pub fn logical_scroll_bottom(&self) -> (usize, Pixels) {
         let ix = self.bottom_item();
         let state = self.0.borrow();
@@ -4560,7 +4353,7 @@ impl ScrollHandle {
         }
     }
 
-    /// Get the count of children for scrollable item.
+    /// 获取可滚动元素的子元素数量。
     pub fn children_count(&self) -> usize {
         self.0.borrow().child_bounds.len()
     }

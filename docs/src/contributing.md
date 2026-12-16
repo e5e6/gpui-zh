@@ -1,26 +1,17 @@
 ---
-title: Contributing to GPUI
-description: Report a problem and preview a change to the GPUI book.
+title: 为 GPUI 做贡献
+description: 报告问题并预览对 GPUI 本书的修改。
 ---
 
-# Contributing to GPUI
+# 为 GPUI 做贡献
 
-Report bugs in the [GPUI issue tracker](https://github.com/zed-industries/gpui/issues).
-Include the steps to reproduce the bug, what you expected, and what happened.
-To propose a framework change, follow the
-[contribution guide](https://github.com/zed-industries/gpui/blob/main/CONTRIBUTING.md).
+在 [GPUI issue 跟踪器](https://github.com/zed-industries/gpui/issues)中报告 bug。请包含复现步骤、预期结果和实际结果。要提出框架变更，请遵循[贡献指南](https://github.com/zed-industries/gpui/blob/main/CONTRIBUTING.md)。
 
-## Change the book {#change-the-book}
+## 修改本书 {#change-the-book}
 
-Read the
-[writing guide](https://github.com/zed-industries/gpui/blob/main/docs/AGENTS.md)
-before editing a chapter in `docs/src/`. Chapters draw on the framework examples
-in `crates/gpui/examples/`. Edit the Quick Start's two standalone programs
-directly in `docs/src/quick-start.md`.
+在编辑 `docs/src/` 中的章节前，请阅读[写作指南](https://github.com/zed-industries/gpui/blob/main/docs/AGENTS.md)。章节引用 `crates/gpui/examples/` 中的框架示例。快速开始的两个独立程序直接在 `docs/src/quick-start.md` 中编辑。
 
-Follow the
-[docs setup instructions](https://github.com/zed-industries/gpui/blob/main/docs/README.md),
-then preview your changes from the repository root:
+按照[文档设置说明](https://github.com/zed-industries/gpui/blob/main/docs/README.md)操作，然后从仓库根目录预览修改：
 
 ```sh
 cd website
@@ -28,11 +19,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `/docs/` at the URL Astro prints. If you edit a Rust example, restart the
-dev server to refresh the excerpts.
+在 Astro 输出的 URL 中打开 `/docs/`。如果编辑了 Rust 示例，请重启开发服务器以刷新摘录。
 
-Check the chapter and follow its links in the preview. From the repository root,
-check the Markdown formatting:
+在预览中检查章节并访问其链接。从仓库根目录检查 Markdown 格式：
 
 ```sh
 cd docs

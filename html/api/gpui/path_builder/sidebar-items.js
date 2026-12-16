@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FillRule","LineCap","LineJoin","PathStyle"],"struct":["FillOptions","Path","PathBuilder","StrokeOptions"],"type":["Transform"]};

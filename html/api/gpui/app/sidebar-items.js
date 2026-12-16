@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SHUTDOWN_TIMEOUT"],"enum":["CursorHideMode","InputPreference","QuitMode"],"mod":["async_context","context","entity_map"],"struct":["AnyDrag","AnyTooltip","App","Application","ApplicationHandle","GpuiBorrow","KeystrokeEvent","SystemWindowTabController"],"type":["ExternalDragPayloadSource"]};

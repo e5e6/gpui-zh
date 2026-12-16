@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Priority"],"fn":["spawn_dedicated_thread","test_scheduler_created"],"struct":["BackgroundExecutor","DedicatedExecutor","FallibleTask","Instant","LocalExecutor","RunnableMeta","SendLocalExecutor","SessionId","SharedRng","SpawnTime","SystemTime","Task","TestClock","TestScheduler","TestSchedulerConfig","Timer","Yield"],"trait":["Clock","Scheduler"]};

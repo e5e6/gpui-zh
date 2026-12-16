@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["KEYSTROKE_PARSE_EXPECTED_MESSAGE"],"struct":["Capslock","InvalidKeystrokeError","KeybindingKeystroke","Keystroke","KeystrokeDisplay","Modifiers"],"trait":["AsKeystroke"]};

@@ -10,8 +10,7 @@ use refineable::Refineable;
 use smallvec::SmallVec;
 use std::{fmt, sync::Arc};
 
-/// An image cache element, all its child img elements will use the cache specified by this element.
-/// Note that this could as simple as passing an `Entity<T: ImageCache>`
+/// 图像缓存元素，其所有子 `img` 元素都将使用此元素指定的缓存。注意，这可以简单到传入一个 `Entity<T: ImageCache>`。
 pub fn image_cache(image_cache_provider: impl ImageCacheProvider) -> ImageCacheElement {
     ImageCacheElement {
         image_cache_provider: Box::new(image_cache_provider),
@@ -20,7 +19,7 @@ pub fn image_cache(image_cache_provider: impl ImageCacheProvider) -> ImageCacheE
     }
 }
 
-/// A dynamically typed image cache, which can be used to store any image cache
+/// 动态类型的图像缓存，可用于存储任意图像缓存。
 #[derive(Clone)]
 pub struct AnyImageCache {
     image_cache: AnyEntity,
@@ -42,8 +41,7 @@ impl<I: ImageCache> From<Entity<I>> for AnyImageCache {
 }
 
 impl AnyImageCache {
-    /// Load an image given a resource
-    /// returns the result of loading the image if it has finished loading, or None if it is still loading
+    /// 根据资源加载图像。如果图像已加载完成，则返回加载结果；如果仍在加载，则返回 `None`。
     pub fn load(
         &self,
         resource: &Resource,
@@ -68,7 +66,7 @@ mod any_image_cache {
     }
 }
 
-/// An image cache element.
+/// 图像缓存元素。
 pub struct ImageCacheElement {
     image_cache_provider: Box<dyn ImageCacheProvider>,
     style: StyleRefinement,
@@ -153,10 +151,9 @@ impl Element for ImageCacheElement {
     }
 }
 
-/// Owns an image load and its cached result.
+/// 拥有一次图像加载及其缓存结果。
 ///
-/// Dropping the entry cancels a pending load. Image caches must remove loaded
-/// images from windows before discarding the entry.
+/// 丢弃该条目会取消待处理的加载。图像缓存必须在丢弃条目之前从窗口中移除已加载的图像。
 pub struct ImageCacheItem(CachedLoad<Result<Arc<RenderImage>, ImageCacheError>>);
 
 impl std::fmt::Debug for ImageCacheItem {
@@ -168,28 +165,26 @@ impl std::fmt::Debug for ImageCacheItem {
 }
 
 impl ImageCacheItem {
-    /// Starts loading an image into a new cache entry.
+    /// 开始将图像加载到一个新的缓存条目中。
     pub fn new(source: &Resource, cx: &mut App) -> Self {
         let future = AssetLogger::<ImageAssetLoader>::load(source.clone(), cx);
         Self(CachedLoad::new(future, cx))
     }
 
-    /// Returns the cached result without subscribing to completion notifications.
+    /// 返回缓存结果，不订阅完成通知。
     pub fn get(&self) -> Option<Result<Arc<RenderImage>, ImageCacheError>> {
         self.0.get()
     }
 
-    /// Returns the cached result or subscribes the current view to completion.
+    /// 返回缓存结果，或让当前视图订阅加载完成通知。
     pub fn use_image(&self, window: &Window) -> Option<Result<Arc<RenderImage>, ImageCacheError>> {
         self.0.use_by(window.current_view())
     }
 }
 
-/// An object that can handle the caching and unloading of images.
-/// Implementations of this trait should ensure that images are removed from all windows when they are no longer needed.
+/// 可处理图像缓存和卸载的对象。此 trait 的实现应确保在不再需要图像时将其从所有窗口中移除。
 pub trait ImageCache: 'static {
-    /// Load an image given a resource
-    /// returns the result of loading the image if it has finished loading, or None if it is still loading
+    /// 根据资源加载图像。如果图像已加载完成，则返回加载结果；如果仍在加载，则返回 `None`。
     fn load(
         &mut self,
         resource: &Resource,
@@ -198,10 +193,9 @@ pub trait ImageCache: 'static {
     ) -> Option<Result<Arc<RenderImage>, ImageCacheError>>;
 }
 
-/// An object that can create an ImageCache during the render phase.
-/// See the ImageCache trait for more information.
+/// 可在渲染阶段创建 `ImageCache` 的对象。更多信息请参阅 `ImageCache` trait。
 pub trait ImageCacheProvider: 'static {
-    /// Called during the request_layout phase to create an ImageCache.
+    /// 在 `request_layout` 阶段调用，用于创建 `ImageCache`。
     fn provide(&mut self, _window: &mut Window, _cx: &mut App) -> AnyImageCache;
 }
 
@@ -211,7 +205,7 @@ impl<T: ImageCache> ImageCacheProvider for Entity<T> {
     }
 }
 
-/// An implementation of ImageCache, that uses an LRU caching strategy to unload images when the cache is full
+/// `ImageCache` 的一种实现，使用 LRU 缓存策略在缓存已满时卸载图像。
 pub struct RetainAllImageCache(FxHashMap<u64, ImageCacheItem>);
 
 impl fmt::Debug for RetainAllImageCache {
@@ -223,7 +217,7 @@ impl fmt::Debug for RetainAllImageCache {
 }
 
 impl RetainAllImageCache {
-    /// Create a new image cache.
+    /// 创建新的图像缓存。
     #[inline]
     pub fn new(cx: &mut App) -> Entity<Self> {
         let e = cx.new(|_cx| RetainAllImageCache(FxHashMap::default()));
@@ -238,9 +232,9 @@ impl RetainAllImageCache {
         e
     }
 
-    /// Load an image from the given source.
+    /// 从给定来源加载图像。
     ///
-    /// Returns `None` if the image is loading.
+    /// 如果图像仍在加载，则返回 `None`。
     pub fn load(
         &mut self,
         source: &Resource,
@@ -255,7 +249,7 @@ impl RetainAllImageCache {
             .use_image(window)
     }
 
-    /// Clear the image cache.
+    /// 清空图像缓存。
     pub fn clear(&mut self, window: &mut Window, cx: &mut App) {
         for (_, item) in std::mem::take(&mut self.0) {
             if let Some(Ok(image)) = item.get() {
@@ -264,7 +258,7 @@ impl RetainAllImageCache {
         }
     }
 
-    /// Remove the image from the cache by the given source.
+    /// 按给定来源从缓存中移除图像。
     pub fn remove(&mut self, source: &Resource, window: &mut Window, cx: &mut App) {
         let hash = hash(source);
         if let Some(item) = self.0.remove(&hash)
@@ -274,12 +268,12 @@ impl RetainAllImageCache {
         }
     }
 
-    /// Returns the number of images in the cache.
+    /// 返回缓存中的图像数量。
     pub fn len(&self) -> usize {
         self.0.len()
     }
 
-    /// Returns true if the cache is empty.
+    /// 如果缓存为空，则返回 true。
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -296,12 +290,12 @@ impl ImageCache for RetainAllImageCache {
     }
 }
 
-/// Constructs a retain-all image cache that uses the element state associated with the given ID.
+/// 构造一个保留全部图像的缓存，它使用与给定 ID 关联的元素状态。
 pub fn retain_all(id: impl Into<ElementId>) -> RetainAllImageCacheProvider {
     RetainAllImageCacheProvider { id: id.into() }
 }
 
-/// A provider struct for creating a retain-all image cache inline
+/// 用于内联创建保留全部图像的缓存的提供者结构体。
 pub struct RetainAllImageCacheProvider {
     id: ElementId,
 }

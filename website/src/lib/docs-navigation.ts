@@ -4,6 +4,7 @@ import {
   introductionChapter,
   parseSummary,
 } from "./gpui-docs.mjs";
+import { withBase } from "./site.mjs";
 
 export const introductionHref = chapterHref(introductionChapter.id);
 
@@ -17,7 +18,7 @@ const gettingStartedAdditions = sourceGroups
   .flatMap(({ chapters }) => chapters)
   .filter(({ id }) => gettingStartedChapterIds.has(id))
   .map((chapter) =>
-    chapter.id === "examples" ? { ...chapter, title: "Examples" } : chapter,
+    chapter.id === "examples" ? { ...chapter, title: "示例库" } : chapter,
   );
 
 export const chapterGroups = sourceGroups
@@ -40,9 +41,13 @@ export const chapterGroups = sourceGroups
   .filter(({ chapters }) => chapters.length > 0);
 
 export const docsGuides = {
-  examples: { href: chapterHref("examples"), label: "Examples" },
-  community: { href: "/community/", label: "Community" },
-  apiDocs: { href: "https://docs.rs/gpui", label: "API Docs", external: true },
+  examples: { href: chapterHref("examples"), label: "示例库" },
+  community: { href: withBase("/community/"), label: "社区" },
+  apiDocs: {
+    href: "https://e5e6.github.io/gpui-zh/html/api/gpui/",
+    label: "API Docs",
+    external: true,
+  },
 };
 
 export const docsNavigationGroups = chapterGroups.map(

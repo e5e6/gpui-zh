@@ -1,0 +1,2 @@
+window.ALL_CRATES = ["bench_metrics","derive_refineable","gpui","gpui_macros","gpui_platform","gpui_platform_apple","gpui_platform_ios","gpui_platform_linux","gpui_platform_macos","gpui_platform_web","gpui_platform_windows","gpui_renderer_d3d11","gpui_renderer_wgpu","gpui_scheduler","gpui_shared_string","gpui_util","http_client","refineable","sum_tree"];
+//{"start":21,"fragment_lengths":[15,20,7,14,16,22,20,22,22,20,24,22,21,17,21,12,14,13,11]}

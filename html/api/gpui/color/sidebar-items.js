@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorSpace"],"fn":["black","blue","checkerboard","green","hsla","linear_color_stop","linear_gradient","opaque_grey","pattern_slash","red","rgb","rgba","solid_background","swap_rgba_pa_to_bgra","transparent_black","transparent_white","white","yellow"],"struct":["Background","Hsla","LinearColorStop","Rgba"]};

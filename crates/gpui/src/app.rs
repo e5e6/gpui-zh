@@ -21,13 +21,16 @@ use itertools::Itertools;
 use parking_lot::RwLock;
 use slotmap::SlotMap;
 
+#[doc(hidden)]
 pub use async_context::*;
 #[cfg(feature = "bench-support")]
 pub use bench_context::{
     BenchAppContext, BenchMeasurement, BenchReport, BenchWindowContext, CountingAllocator,
     MetricReport, bench_platform,
 };
+#[doc(hidden)]
 pub use context::*;
+#[doc(hidden)]
 pub use entity_map::*;
 use gpui_util::{
     ResultExt,
@@ -66,11 +69,11 @@ use crate::{
     hash, init_app_menus,
 };
 
-mod async_context;
+pub mod async_context;
 #[cfg(feature = "bench-support")]
 mod bench_context;
-mod context;
-mod entity_map;
+pub mod context;
+pub mod entity_map;
 #[cfg(any(test, feature = "test-support"))]
 mod headless_app_context;
 #[cfg(any(test, feature = "test-support"))]

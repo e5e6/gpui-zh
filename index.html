@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", sans-serif;
+      background: #fafafa;
+      color: #111;
+    }
+
+    .wrap {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 160px;
+      height: 160px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #111;
+      text-decoration: none;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+
+    .card:hover {
+      border-color: #888;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="card" href="html/docs/docs/">文档</a>
+    <a class="card" href="html/api/gpui/">API</a>
+  </div>
+</body>
+</html>
